@@ -2,7 +2,7 @@
   "description": "Composite GLEIF Level 1 Registration Authority entity identifier formatted as '<ra_code>|<jurisdiction>|<native_id>' to prevent bare numeric charter collisions across registries.",
   "logicalType": "string",
   "logicalTypeOptions": {
-    "pattern": "^RA[0-9]{6}\\|[A-Z]{2}(?:-[A-Z0-9]{1,3})?\\|[^\\s\\|]{1,64}$"
+    "pattern": "^RA[0-9]{6}\\|[A-Z]{2}(?:-[A-Z0-9]{1,3})?\\|[^ \\t\\n\\r\\f\\v\\|]{1,64}$"
   },
   "examples": [
     "RA000744|US|35444",
