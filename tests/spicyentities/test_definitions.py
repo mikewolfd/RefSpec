@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parents[2]
 def test_packaged_definition_shapes_and_examples() -> None:
     definitions = load_all_definitions()
     assert tuple(definitions) == list_definitions() == EXPECTED_DEFINITION_NAMES
-    assert len(definitions) == 66
+    assert len(definitions) == 70
     concepts = set()
     for name, definition in definitions.items():
         assert definition["logicalType"] == "string"
@@ -231,6 +231,10 @@ assert entities.LdaLobbyistIdKey.parse("15922").canonical_id == "15922"
 assert entities.CourtListenerPersonIdKey.parse("1492").canonical_id == "1492"
 assert entities.ScdbJusticeIdKey.parse("118").canonical_id == "118"
 assert entities.SenateNominationIdKey.parse("119-pn-730-68").part_number == 68
+assert entities.CongressionalInstitutionIdKey.parse("us-senate").uri == "urn:ref:congressional-institution:us-senate"
+assert entities.FaraRegIdKey.parse("7812").canonical_id == "7812"
+assert entities.OfacUidKey.parse("4632").canonical_id == "4632"
+assert entities.SamExclusionIdKey.parse("46f774dc-79c1-4a03-b480-21a39b3069c8").canonical_id == "46f774dc-79c1-4a03-b480-21a39b3069c8"
 bridge = entities.RegulatoryLegislativeBridgeKey.parse("ACF-2026-0595:119-hr-1:subject_reference")
 assert bridge.uri.endswith("ACF-2026-0595:119-hr-1:subject_reference")
 
@@ -294,14 +298,15 @@ def test_identifier_scheme_registry_fields() -> None:
 
     # The merge-guard anchors the design review named, pinned explicitly.
     for safe in ("bioguide-id", "sec-cik", "uei", "npi", "fjc-nid", "wikidata-qid", "lei", "ipeds-unitid",
-                 "thomas-committee-id", "pacer-pcl-court-id", "courtlistener-person-id", "scdb-justice-id"):
+                 "thomas-committee-id", "pacer-pcl-court-id", "courtlistener-person-id", "scdb-justice-id",
+                 "congressional-institution-id", "fara-reg-id", "ofac-uid"):
         assert _refspec_props(definitions[safe], "multiplicity") == ["once_per_entity"], safe
     # Phase 2 evidence: LDA House IDs collide upstream (ss-cx8b); Bioguide re-issues
     # retired IDs (ss-azfz); ICPSR changes on party switch; page titles rename;
     # LDA lobbyist IDs repeat across filings and Senate nominations are event-keys (REF-086).
     for unsafe in ("fec-candidate-id", "ein", "house-committee-code", "lda-client-id", "lda-lobbyist-id",
                    "federal-register-document-number", "lda-registrant-id", "bioguide-previous-id",
-                   "ct-witness-appearance-key", "senate-nomination-id",
+                   "ct-witness-appearance-key", "senate-nomination-id", "sam-exclusion-id",
                    "icpsr-id", "wikipedia-title", "ballotpedia-title", "house-history-id", "sec-series-id",
                    "fpds-agency-code", "omb-agency-bureau-code", "federal-hierarchy-org-id", "lcnaf-id"):
         assert _refspec_props(definitions[unsafe], "multiplicity") == ["multiple"], unsafe
@@ -310,8 +315,14 @@ def test_identifier_scheme_registry_fields() -> None:
                   "lda-registrant-id", "bioguide-id", "bioguide-previous-id", "icpsr-id", "ipeds-unitid",
                   "wikipedia-title", "ballotpedia-title", "lcnaf-id", "federal-hierarchy-org-id", "fjc-court-id",
                   "ct-witness-appearance-key", "courtlistener-person-id", "scdb-justice-id",
-                  "senate-nomination-id"):
+                  "senate-nomination-id", "congressional-institution-id", "fara-reg-id", "ofac-uid",
+                  "sam-exclusion-id"):
         assert _refspec_props(definitions[noted], "usageNote"), noted
+
+    # Ratified ADJUDICATION D8 Amendment (2026-12-23): lda-registrant-id stays multiple and names all 4 House collisions.
+    lda_reg_note, = _refspec_props(definitions["lda-registrant-id"], "usageNote")
+    for token in ("37155", "39431", "39636", "40030", "2026-12-23", "ADJUDICATION D8 Amendment"):
+        assert token in lda_reg_note, token
 
 
 def test_fiscal_codes_are_namespaced_and_shared_codes_are_attributes() -> None:
@@ -394,6 +405,50 @@ def test_ref086_person_scheme_patterns_match_identically_in_duckdb_re2_and_pytho
                 "0-pn-1", "117-pn-0", "117-pn-01", "117-pn-1-0", "117-pn-1-00",
                 "117-pn-1-01", "PN1783", "117-hr-1",
             ],
+        ),
+    }
+    con = duckdb.connect()
+    try:
+        for name, (positives, negatives) in cases.items():
+            pattern = load_definition(name)["logicalTypeOptions"]["pattern"]
+            compiled = re.compile(pattern)
+            for value in positives:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is True and re2_hit is True, (name, value)
+            for value in negatives:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is False and re2_hit is False, (name, value)
+    finally:
+        con.close()
+
+
+def test_wave2_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> None:
+    """All four Wave 2 scheme regexes compile cleanly in DuckDB RE2 and agree with Python re."""
+    import duckdb
+
+    congress_fx = json.loads((FIXTURES / "congressional-institution-ids-sample.json").read_bytes())
+    fara_fx = json.loads((FIXTURES / "fara-reg-ids-sample.json").read_bytes())
+    ofac_fx = json.loads((FIXTURES / "ofac-uids-sample.json").read_bytes())
+    sam_excl_fx = json.loads((FIXTURES / "sam-exclusion-ids-sample.json").read_bytes())
+
+    cases = {
+        "congressional-institution-id": (
+            list(congress_fx["valid_ids"].keys()),
+            list(congress_fx["invalid_examples"]),
+        ),
+        "fara-reg-id": (
+            list(fara_fx["valid_ids"].values()),
+            list(fara_fx["invalid_ids"]),
+        ),
+        "ofac-uid": (
+            list(ofac_fx["valid_ids"].values()),
+            list(ofac_fx["invalid_ids"]),
+        ),
+        "sam-exclusion-id": (
+            list(sam_excl_fx["valid_ids"].values()),
+            list(sam_excl_fx["invalid_ids"]),
         ),
     }
     con = duckdb.connect()

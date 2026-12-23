@@ -10,27 +10,38 @@ import pytest
 
 from refspec.registry.govinfo_shapes import collection_of, known_collections
 from refspec.spicyentities import (
+    CONCEPT_CONGRESSIONAL_INSTITUTION_ID,
     CONCEPT_COURTLISTENER_PERSON_ID,
+    CONCEPT_FARA_REG_ID,
     CONCEPT_LDA_LOBBYIST_ID,
+    CONCEPT_OFAC_UID,
     CONCEPT_REGULATORY_LEGISLATIVE_BRIDGE,
+    CONCEPT_SAM_EXCLUSION_ID,
     CONCEPT_SCDB_JUSTICE_ID,
     CONCEPT_SENATE_NOMINATION_ID,
+    CONGRESSIONAL_INSTITUTION_ID_PATTERN,
     COURTLISTENER_PERSON_ID_PATTERN,
+    FARA_REG_ID_PATTERN,
     INVERTED_BILL_DEFINITION,
     LDA_LOBBYIST_ID_PATTERN,
+    OFAC_UID_PATTERN,
     ORG_ID_DEFINITION,
     PERSON_ID_DEFINITION,
     REGULATORY_LEGISLATIVE_BRIDGE_DEFINITION,
+    SAM_EXCLUSION_ID_PATTERN,
     SCDB_JUSTICE_ID_PATTERN,
     SENATE_NOMINATION_ID_PATTERN,
+    URI_PREFIX_CONGRESSIONAL_INSTITUTION,
     URI_PREFIX_ORG,
     URI_PREFIX_PERSON,
     URI_PREFIX_SPICYGOV_DOCUMENT,
     BillKey,
     BioguideKey,
     CongressBillKey,
+    CongressionalInstitutionIdKey,
     CourtListenerPersonIdKey,
     EinKey,
+    FaraRegIdKey,
     FecCandidateKey,
     FecCommitteeKey,
     FjcJudgeKey,
@@ -38,12 +49,14 @@ from refspec.spicyentities import (
     KeyErrorDiagnostic,
     LdaLobbyistIdKey,
     NpiKey,
+    OfacUidKey,
     OrganizationKey,
     PersonKey,
     RegulatoryCommentKey,
     RegulatoryDocumentKey,
     RegulatoryLegislativeBridgeKey,
     RollCallKey,
+    SamExclusionIdKey,
     ScdbJusticeIdKey,
     SecCikKey,
     SenateNominationIdKey,
@@ -618,6 +631,89 @@ def test_senate_nomination_id_key_refuses_invalid_case_whitespace_and_shapes(raw
     ],
 )
 def test_ref086_keys_refuse_non_string_values(
+    key_cls: type, code: str, bad_value: object, expected_type: str
+) -> None:
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        key_cls.parse(bad_value)  # type: ignore[arg-type]
+    assert exc.value.code == code
+    assert f"must be a str, got {expected_type}" in str(exc.value)
+
+
+# ---------------------------------------------------------------------------
+# Wave 2 institutional, FARA, OFAC, and SAM exclusion schemes
+# ---------------------------------------------------------------------------
+
+
+def test_congressional_institution_id_key_from_sample_and_semantics() -> None:
+    sample = json.loads((Path(__file__).with_name("fixtures") / "congressional-institution-ids-sample.json").read_bytes())
+    for value in sample["valid_ids"]:
+        key = CongressionalInstitutionIdKey.parse(value)
+        assert key.institution_id == key.canonical_id == value
+        assert key.uri == f"{URI_PREFIX_CONGRESSIONAL_INSTITUTION}{value}"
+        assert CongressionalInstitutionIdKey.parse(key.uri) == key
+    for bad in sample["invalid_examples"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            CongressionalInstitutionIdKey.parse(bad)
+        assert (exc.value.code, exc.value.key_value) == ("KEY-CONGRESSIONAL-INSTITUTION-FORMAT", bad)
+    assert CONCEPT_CONGRESSIONAL_INSTITUTION_ID == "urn:ddk:legislative:concept:congressional-institution-id"
+    assert CONGRESSIONAL_INSTITUTION_ID_PATTERN == load_definition("congressional-institution-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("congressional-institution-id") == "once_per_entity"
+    assert "Closed three-value vocabulary" in _usage_note("congressional-institution-id")
+
+
+def test_fara_ofac_and_sam_exclusion_keys_from_live_samples() -> None:
+    fara_sample = json.loads((Path(__file__).with_name("fixtures") / "fara-reg-ids-sample.json").read_bytes())
+    for value in fara_sample["valid_ids"].values():
+        key = FaraRegIdKey.parse(value)
+        assert key.fara_reg_id == key.canonical_id == value
+    assert FaraRegIdKey.parse("001").canonical_id == "001"
+    for bad in fara_sample["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            FaraRegIdKey.parse(bad)
+        assert (exc.value.code, exc.value.key_value) == ("KEY-FARA-REG-FORMAT", bad)
+    assert CONCEPT_FARA_REG_ID == "urn:ddk:lobbying:concept:fara-reg-id"
+    assert FARA_REG_ID_PATTERN == load_definition("fara-reg-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("fara-reg-id") == "once_per_entity"
+    assert not hasattr(FaraRegIdKey, "uri")
+
+    ofac_sample = json.loads((Path(__file__).with_name("fixtures") / "ofac-uids-sample.json").read_bytes())
+    for value in ofac_sample["valid_ids"].values():
+        key = OfacUidKey.parse(value)
+        assert key.ofac_uid == key.canonical_id == value
+    for bad in ofac_sample["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            OfacUidKey.parse(bad)
+        assert (exc.value.code, exc.value.key_value) == ("KEY-OFAC-UID-FORMAT", bad)
+    assert CONCEPT_OFAC_UID == "urn:ddk:sanctions:concept:ofac-uid"
+    assert OFAC_UID_PATTERN == load_definition("ofac-uid")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("ofac-uid") == "once_per_entity"
+    assert not hasattr(OfacUidKey, "uri")
+
+    sam_sample = json.loads((Path(__file__).with_name("fixtures") / "sam-exclusion-ids-sample.json").read_bytes())
+    for value in sam_sample["valid_ids"].values():
+        key = SamExclusionIdKey.parse(value)
+        assert key.sam_exclusion_id == key.canonical_id == value
+    for bad in sam_sample["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            SamExclusionIdKey.parse(bad)
+        assert (exc.value.code, exc.value.key_value) == ("KEY-SAM-EXCLUSION-FORMAT", bad)
+    assert CONCEPT_SAM_EXCLUSION_ID == "urn:ddk:procurement:concept:sam-exclusion-id"
+    assert SAM_EXCLUSION_ID_PATTERN == load_definition("sam-exclusion-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("sam-exclusion-id") == "multiple"
+    assert not hasattr(SamExclusionIdKey, "uri")
+
+
+@pytest.mark.parametrize(
+    ("key_cls", "code"),
+    [
+        (CongressionalInstitutionIdKey, "KEY-CONGRESSIONAL-INSTITUTION-FORMAT"),
+        (FaraRegIdKey, "KEY-FARA-REG-FORMAT"),
+        (OfacUidKey, "KEY-OFAC-UID-FORMAT"),
+        (SamExclusionIdKey, "KEY-SAM-EXCLUSION-FORMAT"),
+    ],
+)
+@pytest.mark.parametrize(("bad_value", "expected_type"), [(123, "int"), (True, "bool"), (None, "NoneType")])
+def test_wave2_keys_refuse_non_string_values(
     key_cls: type, code: str, bad_value: object, expected_type: str
 ) -> None:
     with pytest.raises(KeyErrorDiagnostic) as exc:

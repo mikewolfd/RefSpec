@@ -66,11 +66,13 @@ __all__ = [
     "CONCEPT_BIOGUIDE_ID",
     "CONCEPT_CFR_REFERENCE",
     "CONCEPT_COMMITTEE_CODE",
+    "CONCEPT_CONGRESSIONAL_INSTITUTION_ID",
     "CONCEPT_COURTLISTENER_CLUSTER_ID",
     "CONCEPT_COURTLISTENER_COURT_ID",
     "CONCEPT_COURTLISTENER_PERSON_ID",
     "CONCEPT_EIN",
     "CONCEPT_EVENT_ID",
+    "CONCEPT_FARA_REG_ID",
     "CONCEPT_FEC_CANDIDATE_ID",
     "CONCEPT_FEC_COMMITTEE_ID",
     "CONCEPT_FEDERAL_REGISTER_DOC",
@@ -80,6 +82,7 @@ __all__ = [
     "CONCEPT_LDA_LOBBYIST_ID",
     "CONCEPT_LDA_REGISTRANT_ID",
     "CONCEPT_NPI",
+    "CONCEPT_OFAC_UID",
     "CONCEPT_ORG_ID",
     "CONCEPT_PERSON_ID",
     "CONCEPT_PUBLISHER_DATE_TEXT",
@@ -91,15 +94,18 @@ __all__ = [
     "CONCEPT_RIN",
     "CONCEPT_ROLL_CALL_ID",
     "CONCEPT_RULEMAKING_ID",
+    "CONCEPT_SAM_EXCLUSION_ID",
     "CONCEPT_SCDB_JUSTICE_ID",
     "CONCEPT_SEC_CIK",
     "CONCEPT_SENATE_NOMINATION_ID",
     "CONCEPT_UEI",
     "CONCEPT_WITNESS_KEY",
+    "CONGRESSIONAL_INSTITUTION_ID_PATTERN",
     "COURTLISTENER_CLUSTER_ID_PATTERN",
     "COURTLISTENER_COURT_ID_PATTERN",
     "COURTLISTENER_PERSON_ID_PATTERN",
     "EIN_PATTERN",
+    "FARA_REG_ID_PATTERN",
     "FEC_CANDIDATE_DEFINITION",
     "FEC_CANDIDATE_PATTERN",
     "FEC_COMMITTEE_DEFINITION",
@@ -118,6 +124,7 @@ __all__ = [
     "LDA_LOBBYIST_ID_PATTERN",
     "LDA_REGISTRANT_ID_PATTERN",
     "NPI_PATTERN",
+    "OFAC_UID_PATTERN",
     "ORG_ID_DEFINITION",
     "ORG_ID_PATTERN",
     "PERSON_ID_DEFINITION",
@@ -136,6 +143,7 @@ __all__ = [
     "ROLL_CALL_DEFINITION",
     "ROLL_CALL_PATTERN",
     "RULEMAKING_ID_PATTERN",
+    "SAM_EXCLUSION_ID_PATTERN",
     "SAM_STRICT_UEI_PATTERN",
     "SCDB_JUSTICE_ID_PATTERN",
     "SEC_CIK_PATTERN",
@@ -143,6 +151,7 @@ __all__ = [
     "UEI_DEFINITION",
     "UEI_PATTERN",
     "URI_PREFIX_BILL",
+    "URI_PREFIX_CONGRESSIONAL_INSTITUTION",
     "URI_PREFIX_EIN",
     "URI_PREFIX_FEC_CANDIDATE",
     "URI_PREFIX_FEC_COMMITTEE",
@@ -168,9 +177,11 @@ __all__ = [
     "BillKey",
     "BioguideKey",
     "CongressBillKey",
+    "CongressionalInstitutionIdKey",
     "CourtListenerPersonIdKey",
     "DocketKey",
     "EinKey",
+    "FaraRegIdKey",
     "FecCandidateKey",
     "FecCommitteeKey",
     "FederalRegisterDocKey",
@@ -179,6 +190,7 @@ __all__ = [
     "KeyErrorDiagnostic",
     "LdaLobbyistIdKey",
     "NpiKey",
+    "OfacUidKey",
     "OrganizationKey",
     "PersonKey",
     "RegulatoryCommentKey",
@@ -187,6 +199,7 @@ __all__ = [
     "RegulatoryLegislativeBridgeKey",
     "RinKey",
     "RollCallKey",
+    "SamExclusionIdKey",
     "ScdbJusticeIdKey",
     "SecCikKey",
     "SenateNominationIdKey",
@@ -252,6 +265,10 @@ COURTLISTENER_COURT_ID_PATTERN = _pattern("courtlistener-court-id")
 COURTLISTENER_PERSON_ID_PATTERN = _pattern("courtlistener-person-id")
 SCDB_JUSTICE_ID_PATTERN = _pattern("scdb-justice-id")
 SENATE_NOMINATION_ID_PATTERN = _pattern("senate-nomination-id")
+CONGRESSIONAL_INSTITUTION_ID_PATTERN = _pattern("congressional-institution-id")
+FARA_REG_ID_PATTERN = _pattern("fara-reg-id")
+OFAC_UID_PATTERN = _pattern("ofac-uid")
+SAM_EXCLUSION_ID_PATTERN = _pattern("sam-exclusion-id")
 PUBLISHER_DATE_TEXT_PATTERN = _pattern("publisher-date-text")
 WITNESS_KEY_PATTERN = _pattern("ct-witness-appearance-key")
 
@@ -295,6 +312,10 @@ CONCEPT_COURTLISTENER_COURT_ID = _concept("courtlistener-court-id")
 CONCEPT_COURTLISTENER_PERSON_ID = _concept("courtlistener-person-id")
 CONCEPT_SCDB_JUSTICE_ID = _concept("scdb-justice-id")
 CONCEPT_SENATE_NOMINATION_ID = _concept("senate-nomination-id")
+CONCEPT_CONGRESSIONAL_INSTITUTION_ID = _concept("congressional-institution-id")
+CONCEPT_FARA_REG_ID = _concept("fara-reg-id")
+CONCEPT_OFAC_UID = _concept("ofac-uid")
+CONCEPT_SAM_EXCLUSION_ID = _concept("sam-exclusion-id")
 CONCEPT_WITNESS_KEY = _concept("ct-witness-appearance-key")
 CONCEPT_BILL_ID = _concept("bill-id")
 CONCEPT_ROLL_CALL_ID = _concept("roll-call-id")
@@ -326,6 +347,7 @@ CONCEPT_REGULATORY_LEGISLATIVE_BRIDGE = "urn:ddk:bridge:concept:regulatory-legis
 URI_PREFIX_PERSON = "urn:spicyentities:person:"
 URI_PREFIX_ORG = "urn:spicyentities:org:"
 URI_PREFIX_BILL = "urn:congress:bill:"
+URI_PREFIX_CONGRESSIONAL_INSTITUTION = "urn:ref:congressional-institution:"
 URI_PREFIX_ROLL_CALL = "urn:congress:rollcall:"
 URI_PREFIX_MEMBER = "urn:congress:member:bioguide:"
 URI_PREFIX_GPO_PACKAGE = "urn:gpo:package:"
@@ -1263,6 +1285,153 @@ class SenateNominationIdKey:
     @classmethod
     def parse(cls, raw: str) -> SenateNominationIdKey:
         return cls(nomination_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class CongressionalInstitutionIdKey:
+    """Canonical bicameral U.S. legislative institution identifier (`us-congress`, `us-senate`,
+    `us-house-of-representatives`).
+
+    Closed three-value vocabulary (`once_per_entity`); generic catch-all committee and branch
+    buckets are refused. Values are validated verbatim without case folding or whitespace
+    stripping, except for stripping the canonical `urn:ref:congressional-institution:` URN prefix.
+    """
+
+    institution_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.institution_id, str):
+            raise KeyErrorDiagnostic(
+                "KEY-CONGRESSIONAL-INSTITUTION-FORMAT",
+                f"Congressional institution ID must be a str, got {type(self.institution_id).__name__}",
+                repr(self.institution_id),
+            )
+        value = self.institution_id.removeprefix(URI_PREFIX_CONGRESSIONAL_INSTITUTION)
+        if not re.fullmatch(CONGRESSIONAL_INSTITUTION_ID_PATTERN, value):
+            raise KeyErrorDiagnostic(
+                "KEY-CONGRESSIONAL-INSTITUTION-FORMAT",
+                "Congressional institution ID must be 'us-congress', 'us-senate', or 'us-house-of-representatives'",
+                self.institution_id,
+            )
+        object.__setattr__(self, "institution_id", value)
+
+    @property
+    def canonical_id(self) -> str:
+        return self.institution_id
+
+    @property
+    def uri(self) -> str:
+        """Formal URI: `urn:ref:congressional-institution:<id>`."""
+        return f"{URI_PREFIX_CONGRESSIONAL_INSTITUTION}{self.canonical_id}"
+
+    @classmethod
+    def parse(cls, raw: str) -> CongressionalInstitutionIdKey:
+        return cls(institution_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FaraRegIdKey:
+    """DOJ Foreign Agents Registration Act (FARA) numeric registrant identifier (e.g. `1`, `991`, `7812`).
+
+    Multiplicity is `once_per_entity` for corporate FARA registrants (solo-individual registrants
+    are held out of corporate organization anchoring). Values are validated verbatim as 1 to 6
+    ASCII digits (preserving leading zeros if present; no whitespace folding). DOJ publishes no
+    instance URN, so this key mints none.
+    """
+
+    fara_reg_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.fara_reg_id, str):
+            raise KeyErrorDiagnostic(
+                "KEY-FARA-REG-FORMAT",
+                f"FARA registration ID must be a str, got {type(self.fara_reg_id).__name__}",
+                repr(self.fara_reg_id),
+            )
+        if not re.fullmatch(FARA_REG_ID_PATTERN, self.fara_reg_id):
+            raise KeyErrorDiagnostic(
+                "KEY-FARA-REG-FORMAT",
+                "FARA registration ID must be 1 to 6 ASCII digits with no whitespace",
+                self.fara_reg_id,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.fara_reg_id
+
+    @classmethod
+    def parse(cls, raw: str) -> FaraRegIdKey:
+        return cls(fara_reg_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class OfacUidKey:
+    """U.S. Treasury OFAC unique numeric entity identifier (UID, e.g. `36`, `4632`, `59430`).
+
+    Multiplicity is `once_per_entity`; individual natural-person SDN entries stay strictly
+    internal_evidence_only while non-individual entities, vessels, and aircraft anchor public
+    sanctioned-organization records. Values are validated verbatim as 1 to 10 ASCII digits with
+    no whitespace folding; OFAC publishes no instance URN, so this key mints none.
+    """
+
+    ofac_uid: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.ofac_uid, str):
+            raise KeyErrorDiagnostic(
+                "KEY-OFAC-UID-FORMAT",
+                f"OFAC UID must be a str, got {type(self.ofac_uid).__name__}",
+                repr(self.ofac_uid),
+            )
+        if not re.fullmatch(OFAC_UID_PATTERN, self.ofac_uid):
+            raise KeyErrorDiagnostic(
+                "KEY-OFAC-UID-FORMAT",
+                "OFAC UID must be 1 to 10 ASCII digits with no whitespace",
+                self.ofac_uid,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.ofac_uid
+
+    @classmethod
+    def parse(cls, raw: str) -> OfacUidKey:
+        return cls(ofac_uid=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class SamExclusionIdKey:
+    """SAM.gov Exclusions native record identifier (e.g. `46f774dc-79c1-4a03-b480-21a39b3069c8`).
+
+    Multiplicity is `multiple` because one organization may hold sequential or concurrent
+    exclusions across agencies; never use as a standalone merge key, and exclude natural-person
+    Individual debarments from public export. Values are validated verbatim without folding;
+    SAM.gov Exclusions publishes no instance URN, so this key mints none.
+    """
+
+    sam_exclusion_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.sam_exclusion_id, str):
+            raise KeyErrorDiagnostic(
+                "KEY-SAM-EXCLUSION-FORMAT",
+                f"SAM exclusion ID must be a str, got {type(self.sam_exclusion_id).__name__}",
+                repr(self.sam_exclusion_id),
+            )
+        if not re.fullmatch(SAM_EXCLUSION_ID_PATTERN, self.sam_exclusion_id):
+            raise KeyErrorDiagnostic(
+                "KEY-SAM-EXCLUSION-FORMAT",
+                "SAM exclusion ID must match ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ with no whitespace",
+                self.sam_exclusion_id,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.sam_exclusion_id
+
+    @classmethod
+    def parse(cls, raw: str) -> SamExclusionIdKey:
+        return cls(sam_exclusion_id=raw)
 
 
 @dataclass(frozen=True, slots=True)
