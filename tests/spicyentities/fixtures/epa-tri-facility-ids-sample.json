@@ -1,0 +1,18 @@
+{
+  "source": "EPA Toxics Release Inventory (TRI) annual Basic Data Files schema fixture (Wave 3D Phase A)",
+  "selection": "canonical 15-character EPA TRI facility IDs (5-digit ZIP prefix + 10 uppercase alphanumerics) alongside lowercase, short, long, and punctuation invalid values",
+  "valid_ids": {
+    "facility_tx": "77536DXNLL2401S",
+    "facility_mi": "48640THDWCEASTH",
+    "facility_digits_tail": "021391234567890"
+  },
+  "invalid_ids": [
+    "",
+    "77536dxnll2401s",
+    "7753DXNLL2401S",
+    "77536DXNLL2401",
+    "77536DXNLL2401SX",
+    "77536-DXNLL2401",
+    "ABCDE1234567890"
+  ]
+}
