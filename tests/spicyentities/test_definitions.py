@@ -115,7 +115,7 @@ def test_definitions_bundle_rebuild_and_standalone_consumer(tmp_path: Path) -> N
 def test_packaged_definition_shapes_and_examples() -> None:
     definitions = load_all_definitions()
     assert tuple(definitions) == list_definitions() == EXPECTED_DEFINITION_NAMES
-    assert len(definitions) == 81
+    assert len(definitions) == 85
     concepts = set()
     for name, definition in definitions.items():
         assert definition["logicalType"] == "string"
@@ -339,6 +339,10 @@ for geo_or_docket_cls in (
     assert not hasattr(geo_or_docket_cls, "from_slug")
 assert entities.ScdbJusticeIdKey.parse("118").canonical_id == "118"
 assert entities.SenateNominationIdKey.parse("119-pn-730-68").part_number == 68
+assert entities.CongressionalInstitutionIdKey.parse("us-senate").uri == "urn:ref:congressional-institution:us-senate"
+assert entities.FaraRegIdKey.parse("7812").canonical_id == "7812"
+assert entities.OfacUidKey.parse("4632").canonical_id == "4632"
+assert entities.SamExclusionIdKey.parse("46f774dc-79c1-4a03-b480-21a39b3069c8").canonical_id == "46f774dc-79c1-4a03-b480-21a39b3069c8"
 bridge = entities.RegulatoryLegislativeBridgeKey.parse("ACF-2026-0595:119-hr-1:subject_reference")
 assert bridge.uri.endswith("ACF-2026-0595:119-hr-1:subject_reference")
 
@@ -404,7 +408,8 @@ def test_identifier_scheme_registry_fields() -> None:
     for safe in ("gov-unit-id", "bioguide-id", "sec-cik", "uei", "npi", "fjc-nid", "wikidata-qid", "lei", "ipeds-unitid",
                  "thomas-committee-id", "pacer-pcl-court-id", "courtlistener-person-id", "courtlistener-docket-id",
                  "scdb-justice-id", "state-abbr", "state-fips", "county-fips-2020", "county-fips-2022",
-                 "cd-118", "cd-119", "cd-120", "sldl", "sldu", "zcta5", "ocd-division-id"):
+                 "cd-118", "cd-119", "cd-120", "sldl", "sldu", "zcta5", "ocd-division-id",
+                 "congressional-institution-id", "fara-reg-id", "ofac-uid"):
         assert _refspec_props(definitions[safe], "multiplicity") == ["once_per_entity"], safe
     # Phase 2 evidence: LDA House IDs collide upstream (ss-cx8b); Bioguide re-issues
     # retired IDs (ss-azfz); ICPSR changes on party switch; page titles rename;
@@ -412,7 +417,7 @@ def test_identifier_scheme_registry_fields() -> None:
     # CT towns span two 10-digit COUSUB GEOIDs across legacy counties and 2022+ Planning Regions.
     for unsafe in ("census-cog-id", "fec-candidate-id", "ein", "house-committee-code", "lda-client-id", "lda-lobbyist-id",
                    "federal-register-document-number", "lda-registrant-id", "bioguide-previous-id",
-                   "ct-town-fips", "ct-witness-appearance-key", "senate-nomination-id",
+                   "ct-town-fips", "ct-witness-appearance-key", "senate-nomination-id", "sam-exclusion-id",
                    "icpsr-id", "wikipedia-title", "ballotpedia-title", "house-history-id", "sec-series-id",
                    "fpds-agency-code", "omb-agency-bureau-code", "federal-hierarchy-org-id", "lcnaf-id"):
         assert _refspec_props(definitions[unsafe], "multiplicity") == ["multiple"], unsafe
@@ -423,8 +428,14 @@ def test_identifier_scheme_registry_fields() -> None:
                   "ct-witness-appearance-key", "courtlistener-docket-id", "courtlistener-person-id",
                   "scdb-justice-id", "senate-nomination-id", "state-abbr", "state-fips",
                   "county-fips-2020", "county-fips-2022", "ct-town-fips", "cd-118", "cd-119", "cd-120",
-                  "sldu", "sldl", "census-cog-id", "zcta5", "ocd-division-id"):
+                  "sldu", "sldl", "census-cog-id", "zcta5", "ocd-division-id",
+                  "congressional-institution-id", "fara-reg-id", "ofac-uid", "sam-exclusion-id"):
         assert _refspec_props(definitions[noted], "usageNote"), noted
+
+    # Ratified ADJUDICATION D8 Amendment (2026-12-23): lda-registrant-id stays multiple and names all 4 House collisions.
+    lda_reg_note, = _refspec_props(definitions["lda-registrant-id"], "usageNote")
+    for token in ("37155", "39431", "39636", "40030", "2026-12-23", "ADJUDICATION D8 Amendment"):
+        assert token in lda_reg_note, token
 
 
 def test_fiscal_codes_are_namespaced_and_shared_codes_are_attributes() -> None:
@@ -674,3 +685,47 @@ def test_census_geography_and_docket_definitions_authorities_and_ring_isolation(
     assert "ANSI/ISO" in state_note and "USPS Pub 28" in state_note
     zcta_note = " ".join(_refspec_props(load_definition("zcta5"), "usageNote"))
     assert "unique single-organization ZIP" in zcta_note
+
+
+def test_wave2_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> None:
+    """All four Wave 2 scheme regexes compile cleanly in DuckDB RE2 and agree with Python re."""
+    import duckdb
+
+    congress_fx = json.loads((FIXTURES / "congressional-institution-ids-sample.json").read_bytes())
+    fara_fx = json.loads((FIXTURES / "fara-reg-ids-sample.json").read_bytes())
+    ofac_fx = json.loads((FIXTURES / "ofac-uids-sample.json").read_bytes())
+    sam_excl_fx = json.loads((FIXTURES / "sam-exclusion-ids-sample.json").read_bytes())
+
+    cases = {
+        "congressional-institution-id": (
+            list(congress_fx["valid_ids"].keys()),
+            list(congress_fx["invalid_examples"]),
+        ),
+        "fara-reg-id": (
+            list(fara_fx["valid_ids"].values()),
+            list(fara_fx["invalid_ids"]),
+        ),
+        "ofac-uid": (
+            list(ofac_fx["valid_ids"].values()),
+            list(ofac_fx["invalid_ids"]),
+        ),
+        "sam-exclusion-id": (
+            list(sam_excl_fx["valid_ids"].values()),
+            list(sam_excl_fx["invalid_ids"]),
+        ),
+    }
+    con = duckdb.connect()
+    try:
+        for name, (positives, negatives) in cases.items():
+            pattern = load_definition(name)["logicalTypeOptions"]["pattern"]
+            compiled = re.compile(pattern)
+            for value in positives:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is True and re2_hit is True, (name, value)
+            for value in negatives:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is False and re2_hit is False, (name, value)
+    finally:
+        con.close()
