@@ -128,7 +128,24 @@ def test_person_key_parsing_uuid_slug_and_validation() -> None:
     assert p_uuid.is_uuid is True
     assert p_uuid.slug == "550e8400-e29b-41d4-a716-446655440000"
 
-    for bad in ("", "nancy-pelosi", "org:epa", "person:", "person:-bad", "person:bad-", "person:bad_underscore"):
+    p_ref = PersonKey.parse("ref_person:0123456789abcdef")
+    assert p_ref.canonical_id == "ref_person:0123456789abcdef"
+    assert p_ref.slug == "0123456789abcdef"
+    assert p_ref.uri == "urn:spicyentities:ref_person:0123456789abcdef"
+    assert PersonKey.parse("URN:SPICYENTITIES:REF_PERSON:0123456789ABCDEF") == p_ref
+
+    for bad in (
+        "",
+        "nancy-pelosi",
+        "org:epa",
+        "ref_org:0123456789abcdef",
+        "person:",
+        "ref_person:",
+        "person:-bad",
+        "person:bad-",
+        "person:bad_underscore",
+        "ref_person:bad_underscore",
+    ):
         with pytest.raises(KeyErrorDiagnostic) as exc:
             PersonKey.parse(bad)
         assert exc.value.code == "KEY-PERSON-FORMAT"
@@ -147,7 +164,23 @@ def test_organization_key_parsing_uuid_slug_and_validation() -> None:
     o_uuid = OrganizationKey.parse("org:550e8400-e29b-41d4-a716-446655440000")
     assert o_uuid.is_uuid is True
 
-    for bad in ("", "epa", "person:nancy-pelosi", "org:", "org:-bad", "org:bad-"):
+    o_ref = OrganizationKey.parse("ref_org:0123456789abcdef")
+    assert o_ref.canonical_id == "ref_org:0123456789abcdef"
+    assert o_ref.slug == "0123456789abcdef"
+    assert o_ref.uri == "urn:spicyentities:ref_org:0123456789abcdef"
+    assert OrganizationKey.parse("URN:SPICYENTITIES:REF_ORG:0123456789ABCDEF") == o_ref
+
+    for bad in (
+        "",
+        "epa",
+        "person:nancy-pelosi",
+        "ref_person:0123456789abcdef",
+        "org:",
+        "ref_org:",
+        "org:-bad",
+        "org:bad-",
+        "ref_org:bad_underscore",
+    ):
         with pytest.raises(KeyErrorDiagnostic) as exc:
             OrganizationKey.parse(bad)
         assert exc.value.code == "KEY-ORG-FORMAT"
