@@ -519,6 +519,40 @@ def test_ref086_person_scheme_patterns_match_identically_in_duckdb_re2_and_pytho
     import duckdb
 
     cases = {
+        "org-id": (
+            [
+                "org:3m-company",
+                "org:550e8400-e29b-41d4-a716-446655440000",
+                "ref_org:0123456789abcdef",
+                "ref_org:abc-123",
+            ],
+            [
+                "",
+                "org:",
+                "ref_org:",
+                "person:abc",
+                "ref_person:0123456789abcdef",
+                "org:BAD",
+                "ref_org:bad_id",
+            ],
+        ),
+        "person-id": (
+            [
+                "person:nancy-pelosi",
+                "person:550e8400-e29b-41d4-a716-446655440000",
+                "ref_person:0123456789abcdef",
+                "ref_person:abc-123",
+            ],
+            [
+                "",
+                "person:",
+                "ref_person:",
+                "org:epa",
+                "ref_org:0123456789abcdef",
+                "person:BAD",
+                "ref_person:bad_id",
+            ],
+        ),
         "lda-lobbyist-id": (
             ["1", "15922", "156021"],
             ["", "0", "01", "-1", " 1", "1 ", "1\n", "12a", "١٢٣"],

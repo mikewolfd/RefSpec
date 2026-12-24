@@ -649,37 +649,42 @@ class PersonKey:
     person_id: str
 
     def __post_init__(self) -> None:
-        prefix, cleaned = _split_prefix(self.person_id.translate(_DASHES), (URI_PREFIX_PERSON,))
-        if prefix:
+        prefix, cleaned = _split_prefix(
+            self.person_id.translate(_DASHES),
+            (URI_PREFIX_PERSON, "urn:spicyentities:ref_person:"),
+        )
+        if prefix == URI_PREFIX_PERSON:
             cleaned = f"person:{cleaned}"
+        elif prefix == "urn:spicyentities:ref_person:":
+            cleaned = f"ref_person:{cleaned}"
         norm = cleaned.lower()
         if not re.fullmatch(PERSON_ID_PATTERN, norm):
             raise KeyErrorDiagnostic(
                 "KEY-PERSON-FORMAT",
-                "Person ID must match 'person:<lowercase-slug-or-uuid>'",
+                "Person ID must match '(person|ref_person):<lowercase-slug-or-uuid>'",
                 self.person_id,
             )
         object.__setattr__(self, "person_id", norm)
 
     @property
     def slug(self) -> str:
-        """Slug or UUID body after `person:`."""
+        """Slug or UUID body after `person:` or `ref_person:`."""
         return self.person_id.split(":", 1)[1]
 
     @property
     def is_uuid(self) -> bool:
-        """True when the body after `person:` is a canonical 36-character UUID."""
+        """True when the body after `person:` / `ref_person:` is a canonical 36-character UUID."""
         return bool(_UUID_SLUG_RE.fullmatch(self.slug))
 
     @property
     def canonical_id(self) -> str:
-        """Canonical format: `person:<slug/uuid>`."""
+        """Canonical format: `person:<slug/uuid>` or `ref_person:<hash>`."""
         return self.person_id
 
     @property
     def uri(self) -> str:
-        """Formal URI: `urn:spicyentities:person:<slug/uuid>`."""
-        return f"{URI_PREFIX_PERSON}{self.slug}"
+        """Formal URI: `urn:spicyentities:<person|ref_person>:<slug/uuid>`."""
+        return f"urn:spicyentities:{self.person_id}"
 
     @classmethod
     def parse(cls, raw: str) -> PersonKey:
@@ -697,37 +702,42 @@ class OrganizationKey:
     org_id: str
 
     def __post_init__(self) -> None:
-        prefix, cleaned = _split_prefix(self.org_id.translate(_DASHES), (URI_PREFIX_ORG,))
-        if prefix:
+        prefix, cleaned = _split_prefix(
+            self.org_id.translate(_DASHES),
+            (URI_PREFIX_ORG, "urn:spicyentities:ref_org:"),
+        )
+        if prefix == URI_PREFIX_ORG:
             cleaned = f"org:{cleaned}"
+        elif prefix == "urn:spicyentities:ref_org:":
+            cleaned = f"ref_org:{cleaned}"
         norm = cleaned.lower()
         if not re.fullmatch(ORG_ID_PATTERN, norm):
             raise KeyErrorDiagnostic(
                 "KEY-ORG-FORMAT",
-                "Organization ID must match 'org:<lowercase-slug-or-uuid>'",
+                "Organization ID must match '(org|ref_org):<lowercase-slug-or-uuid>'",
                 self.org_id,
             )
         object.__setattr__(self, "org_id", norm)
 
     @property
     def slug(self) -> str:
-        """Slug or UUID body after `org:`."""
+        """Slug or UUID body after `org:` or `ref_org:`."""
         return self.org_id.split(":", 1)[1]
 
     @property
     def is_uuid(self) -> bool:
-        """True when the body after `org:` is a canonical 36-character UUID."""
+        """True when the body after `org:` / `ref_org:` is a canonical 36-character UUID."""
         return bool(_UUID_SLUG_RE.fullmatch(self.slug))
 
     @property
     def canonical_id(self) -> str:
-        """Canonical format: `org:<slug/uuid>`."""
+        """Canonical format: `org:<slug/uuid>` or `ref_org:<hash>`."""
         return self.org_id
 
     @property
     def uri(self) -> str:
-        """Formal URI: `urn:spicyentities:org:<slug/uuid>`."""
-        return f"{URI_PREFIX_ORG}{self.slug}"
+        """Formal URI: `urn:spicyentities:<org|ref_org>:<slug/uuid>`."""
+        return f"urn:spicyentities:{self.org_id}"
 
     @classmethod
     def parse(cls, raw: str) -> OrganizationKey:
