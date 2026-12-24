@@ -115,6 +115,7 @@ EXPECTED_DEFINITION_NAMES: tuple[str, ...] = (
     "sldl",
     "sldu",
     "state-abbr",
+    "state-charter-id",
     "state-fips",
     "thomas-committee-id",
     "thomas-id",

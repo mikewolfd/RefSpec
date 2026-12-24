@@ -115,7 +115,7 @@ def test_definitions_bundle_rebuild_and_standalone_consumer(tmp_path: Path) -> N
 def test_packaged_definition_shapes_and_examples() -> None:
     definitions = load_all_definitions()
     assert tuple(definitions) == list_definitions() == EXPECTED_DEFINITION_NAMES
-    assert len(definitions) == 98
+    assert len(definitions) == 99
     concepts = set()
     for name, definition in definitions.items():
         assert definition["logicalType"] == "string"
@@ -356,6 +356,7 @@ assert entities.OcdOrganizationIdKey.parse("ocd-organization/11112222-3333-4444-
 assert entities.FccFrnKey.parse("0001234567").canonical_id == "0001234567"
 assert entities.EpaFrsIdKey.parse("110000350174").canonical_id == "110000350174"
 assert entities.EpaTriFacilityIdKey.parse("77536DXNLL2401S").canonical_id == "77536DXNLL2401S"
+assert entities.StateCharterIdKey.parse("US-CT|0001234").charter_number == "0001234"
 bridge = entities.RegulatoryLegislativeBridgeKey.parse("ACF-2026-0595:119-hr-1:subject_reference")
 assert bridge.uri.endswith("ACF-2026-0595:119-hr-1:subject_reference")
 
@@ -424,7 +425,8 @@ def test_identifier_scheme_registry_fields() -> None:
                  "cd-118", "cd-119", "cd-120", "sldl", "sldu", "zcta5", "ocd-division-id",
                  "congressional-institution-id", "fara-reg-id", "ofac-uid",
                  "cms-pac-id", "sec-crd-number", "sec-adv-file-number",
-                 "ocd-person-id", "ocd-organization-id", "fcc-frn"):
+                 "ocd-person-id", "ocd-organization-id", "fcc-frn",
+                 "state-charter-id"):
         assert _refspec_props(definitions[safe], "multiplicity") == ["once_per_entity"], safe
     # Phase 2 evidence: LDA House IDs collide upstream (ss-cx8b); Bioguide re-issues
     # retired IDs (ss-azfz); ICPSR changes on party switch; page titles rename;
@@ -449,7 +451,8 @@ def test_identifier_scheme_registry_fields() -> None:
                   "congressional-institution-id", "fara-reg-id", "ofac-uid", "sam-exclusion-id",
                   "cms-pac-id", "cms-ccn", "gleif-ra-entity-id", "iso-bic", "iso-mic",
                   "sec-crd-number", "sec-adv-file-number", "dotgov-domain",
-                  "ocd-person-id", "ocd-organization-id", "fcc-frn", "epa-frs-id", "epa-tri-facility-id"):
+                  "ocd-person-id", "ocd-organization-id", "fcc-frn", "epa-frs-id", "epa-tri-facility-id",
+                  "state-charter-id"):
         assert _refspec_props(definitions[noted], "usageNote"), noted
 
     # Ratified ADJUDICATION D8 Amendment (2026-12-23): lda-registrant-id stays multiple and names all 4 House collisions.
@@ -818,5 +821,32 @@ def test_wave3_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> N
                 py_hit = bool(compiled.fullmatch(value))
                 re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
                 assert py_hit is False and re2_hit is False, (name, value)
+    finally:
+        con.close()
+
+
+def test_wave4_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> None:
+    """Wave 4 state-charter-id regex compiles cleanly in DuckDB RE2 and agrees with Python re."""
+    import duckdb
+
+    fx = json.loads((FIXTURES / "state-charter-ids-sample.json").read_bytes())
+    pattern = load_definition("state-charter-id")["logicalTypeOptions"]["pattern"]
+    compiled = re.compile(pattern)
+    con = duckdb.connect()
+    try:
+        for value in fx["valid_ids"].values():
+            py_hit = bool(compiled.fullmatch(value))
+            re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+            assert py_hit is True and re2_hit is True, value
+        for value in fx["invalid_ids"]:
+            py_hit = bool(compiled.fullmatch(value))
+            re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+            assert py_hit is False and re2_hit is False, value
+        for key_name, value in fx["parser_semantic_rejections"].items():
+            if key_name == "note":
+                continue
+            py_hit = bool(compiled.fullmatch(value))
+            re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+            assert py_hit is True and re2_hit is True, value
     finally:
         con.close()

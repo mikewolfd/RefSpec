@@ -142,6 +142,7 @@ __all__ = [
     "CONCEPT_SLDL",
     "CONCEPT_SLDU",
     "CONCEPT_STATE_ABBR",
+    "CONCEPT_STATE_CHARTER_ID",
     "CONCEPT_STATE_FIPS",
     "CONCEPT_UEI",
     "CONCEPT_WITNESS_KEY",
@@ -219,6 +220,7 @@ __all__ = [
     "SLDL_PATTERN",
     "SLDU_PATTERN",
     "STATE_ABBR_PATTERN",
+    "STATE_CHARTER_ID_PATTERN",
     "STATE_FIPS_PATTERN",
     "UEI_DEFINITION",
     "UEI_PATTERN",
@@ -308,6 +310,7 @@ __all__ = [
     "SldlKey",
     "SlduKey",
     "StateAbbrKey",
+    "StateCharterIdKey",
     "StateFipsKey",
     "UeiKey",
     "WitnessAppearanceKey",
@@ -392,6 +395,7 @@ OCD_ORGANIZATION_ID_PATTERN = _pattern("ocd-organization-id")
 FCC_FRN_PATTERN = _pattern("fcc-frn")
 EPA_FRS_ID_PATTERN = _pattern("epa-frs-id")
 EPA_TRI_FACILITY_ID_PATTERN = _pattern("epa-tri-facility-id")
+STATE_CHARTER_ID_PATTERN = _pattern("state-charter-id")
 PUBLISHER_DATE_TEXT_PATTERN = _pattern("publisher-date-text")
 WITNESS_KEY_PATTERN = _pattern("ct-witness-appearance-key")
 STATE_ABBR_PATTERN = _pattern("state-abbr")
@@ -479,6 +483,7 @@ CONCEPT_OCD_ORGANIZATION_ID = _concept("ocd-organization-id")
 CONCEPT_FCC_FRN = _concept("fcc-frn")
 CONCEPT_EPA_FRS_ID = _concept("epa-frs-id")
 CONCEPT_EPA_TRI_FACILITY_ID = _concept("epa-tri-facility-id")
+CONCEPT_STATE_CHARTER_ID = _concept("state-charter-id")
 CONCEPT_WITNESS_KEY = _concept("ct-witness-appearance-key")
 CONCEPT_STATE_ABBR = _concept("state-abbr")
 CONCEPT_STATE_FIPS = _concept("state-fips")
@@ -2941,6 +2946,90 @@ class EpaTriFacilityIdKey:
     @classmethod
     def parse(cls, raw: str) -> EpaTriFacilityIdKey:
         return cls(tri_facility_id=raw)
+
+
+_VALID_STATE_CHARTER_JURISDICTIONS: frozenset[str] = frozenset(
+    f"US-{code}"
+    for code in (
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+        "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+        "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+        "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+        "DC", "PR", "VI", "GU", "AS", "MP",
+    )
+)
+_FLOAT_COERCED_CHARTER_RE = re.compile(r"^[0-9]+\.0+$")
+
+
+@dataclass(frozen=True, slots=True)
+class StateCharterIdKey:
+    """Composite jurisdiction-scoped U.S. state charter identifier (`US-<STATE>|<charter_number>`).
+
+    Validates an exact 2-letter USPS state, D.C., or territory jurisdiction
+    (`US-AL`..`US-WY`, `US-DC`, `US-PR`, `US-VI`, `US-GU`, `US-AS`, `US-MP`),
+    preserves leading zeros verbatim as text, and rejects float-coerced numeric
+    strings such as `US-CT|1234.0` or `US-NY|145821.00`.
+    """
+
+    state_charter_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.state_charter_id, str):
+            raise KeyErrorDiagnostic(
+                "KEY-STATE-CHARTER-FORMAT",
+                f"State charter ID must be a str, got {type(self.state_charter_id).__name__}",
+                repr(self.state_charter_id),
+            )
+        if not re.fullmatch(STATE_CHARTER_ID_PATTERN, self.state_charter_id):
+            raise KeyErrorDiagnostic(
+                "KEY-STATE-CHARTER-FORMAT",
+                "State charter ID must match '^US-[A-Z]{2}\\|[A-Za-z0-9._-]{1,64}$'",
+                self.state_charter_id,
+            )
+        jurisdiction, charter_number = self.state_charter_id.split("|", 1)
+        if jurisdiction not in _VALID_STATE_CHARTER_JURISDICTIONS:
+            raise KeyErrorDiagnostic(
+                "KEY-STATE-CHARTER-JURISDICTION",
+                "State charter jurisdiction must be a valid 2-letter USPS state, D.C., or territory code",
+                self.state_charter_id,
+            )
+        if _FLOAT_COERCED_CHARTER_RE.fullmatch(charter_number):
+            raise KeyErrorDiagnostic(
+                "KEY-STATE-CHARTER-FLOAT-COERCED",
+                "State charter number must not be a float-coerced numeric string (*.0)",
+                self.state_charter_id,
+            )
+
+    @property
+    def jurisdiction(self) -> str:
+        return self.state_charter_id.split("|", 1)[0]
+
+    @property
+    def state_code(self) -> str:
+        return self.jurisdiction[3:]
+
+    @property
+    def charter_number(self) -> str:
+        return self.state_charter_id.split("|", 1)[1]
+
+    @property
+    def canonical_id(self) -> str:
+        return self.state_charter_id
+
+    @classmethod
+    def parse(cls, raw: str) -> StateCharterIdKey:
+        return cls(state_charter_id=raw)
+
+    @classmethod
+    def from_parts(cls, jurisdiction: str, charter_number: str) -> StateCharterIdKey:
+        if not (isinstance(jurisdiction, str) and isinstance(charter_number, str)):
+            raise KeyErrorDiagnostic(
+                "KEY-STATE-CHARTER-FORMAT",
+                "State charter ID parts must all be str values",
+                repr((jurisdiction, charter_number)),
+            )
+        return cls(state_charter_id=f"{jurisdiction}|{charter_number}")
 
 
 @dataclass(frozen=True, slots=True)
