@@ -1,12 +1,14 @@
 {
-  "description": "EPA Toxics Release Inventory (TRI) 15-character facility identifier (5-digit ZIP prefix plus 10 uppercase alphanumerics), e.g. 77536DXNLL2401S.",
+  "description": "EPA Toxics Release Inventory (TRI) 15-character facility identifier (4 digits, a 5th digit or uppercase letter such as post-2009 TRI-MEweb 'W', plus 10 uppercase alphanumerics), e.g. 77536DXNLL2401S or 0096WMLNSDCALLE.",
   "logicalType": "string",
   "logicalTypeOptions": {
-    "pattern": "^[0-9]{5}[A-Z0-9]{10}$"
+    "pattern": "^[0-9]{4}[0-9A-Z][A-Z0-9]{10}$"
   },
   "examples": [
     "77536DXNLL2401S",
-    "48640THDWCEASTH"
+    "48640THDWCEASTH",
+    "0096WMLNSDCALLE",
+    "3131WLDCST881HD"
   ],
   "customProperties": [
     {

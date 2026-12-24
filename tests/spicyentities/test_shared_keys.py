@@ -1506,6 +1506,10 @@ def test_wave3_gov_infra_keys_from_samples() -> None:
         with pytest.raises(KeyErrorDiagnostic) as exc:
             EpaTriFacilityIdKey.parse(bad)
         assert exc.value.code == "KEY-EPA-TRI-FACILITY-FORMAT"
+    # Post-2009 EPA TRI-MEweb 'W'-at-position-5 facility IDs (live US_1a_2025.txt):
+    assert EpaTriFacilityIdKey.parse("0096WMLNSDCALLE").canonical_id == "0096WMLNSDCALLE"
+    assert EpaTriFacilityIdKey.parse("3131WLDCST881HD").canonical_id == "3131WLDCST881HD"
+    assert EPA_TRI_FACILITY_ID_PATTERN == "^[0-9]{4}[0-9A-Z][A-Z0-9]{10}$"
     assert CONCEPT_EPA_TRI_FACILITY_ID == "urn:ddk:environment:concept:epa-tri-facility-id"
     assert EPA_TRI_FACILITY_ID_PATTERN == load_definition("epa-tri-facility-id")["logicalTypeOptions"]["pattern"]
 

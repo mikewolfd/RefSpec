@@ -850,3 +850,22 @@ def test_wave4_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> N
             assert py_hit is True and re2_hit is True, value
     finally:
         con.close()
+
+
+def test_epa_tri_w_pos5_trifd_duckdb_re2_parity() -> None:
+    """Post-2009 EPA TRI-MEweb 'W'-at-position-5 TRIFDs match identically in Python re and DuckDB RE2."""
+    import duckdb
+
+    pattern = load_definition("epa-tri-facility-id")["logicalTypeOptions"]["pattern"]
+    assert pattern == "^[0-9]{4}[0-9A-Z][A-Z0-9]{10}$"
+    compiled = re.compile(pattern)
+    con = duckdb.connect()
+    try:
+        for valid in ("0096WMLNSDCALLE", "3131WLDCST881HD", "77536DXNLL2401S"):
+            assert bool(compiled.fullmatch(valid)) is True
+            assert bool(con.execute("SELECT regexp_full_match(?, ?)", [valid, pattern]).fetchone()[0]) is True
+        for invalid in ("0096wMLNSDCALLE", "009W0MLNSDCALLE", "ABCDE1234567890"):
+            assert bool(compiled.fullmatch(invalid)) is False
+            assert bool(con.execute("SELECT regexp_full_match(?, ?)", [invalid, pattern]).fetchone()[0]) is False
+    finally:
+        con.close()

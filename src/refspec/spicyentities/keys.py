@@ -2921,7 +2921,7 @@ class EpaFrsIdKey:
 
 @dataclass(frozen=True, slots=True)
 class EpaTriFacilityIdKey:
-    """EPA TRI 15-character facility identifier (`[0-9]{5}[A-Z0-9]{10}`, non-merge `multiple` key)."""
+    """EPA TRI 15-character facility identifier (`[0-9]{4}[0-9A-Z][A-Z0-9]{10}`, non-merge `multiple` key)."""
 
     tri_facility_id: str
 
@@ -2935,7 +2935,7 @@ class EpaTriFacilityIdKey:
         if not re.fullmatch(EPA_TRI_FACILITY_ID_PATTERN, self.tri_facility_id):
             raise KeyErrorDiagnostic(
                 "KEY-EPA-TRI-FACILITY-FORMAT",
-                "EPA TRI facility ID must match ^[0-9]{5}[A-Z0-9]{10}$",
+                "EPA TRI facility ID must match ^[0-9]{4}[0-9A-Z][A-Z0-9]{10}$",
                 self.tri_facility_id,
             )
 
