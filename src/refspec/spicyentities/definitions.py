@@ -102,6 +102,7 @@ EXPECTED_DEFINITION_NAMES: tuple[str, ...] = (
     "sec-crd-number",
     "sec-series-id",
     "senate-nomination-id",
+    "state-charter-id",
     "thomas-committee-id",
     "thomas-id",
     "treasury-agency-code",

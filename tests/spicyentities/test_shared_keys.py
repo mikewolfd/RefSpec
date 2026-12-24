@@ -34,6 +34,7 @@ from refspec.spicyentities import (
     CONCEPT_SEC_ADV_FILE_NUMBER,
     CONCEPT_SEC_CRD_NUMBER,
     CONCEPT_SENATE_NOMINATION_ID,
+    CONCEPT_STATE_CHARTER_ID,
     CONGRESSIONAL_INSTITUTION_ID_PATTERN,
     COURTLISTENER_PERSON_ID_PATTERN,
     DOTGOV_DOMAIN_PATTERN,
@@ -57,6 +58,7 @@ from refspec.spicyentities import (
     SEC_ADV_FILE_NUMBER_PATTERN,
     SEC_CRD_NUMBER_PATTERN,
     SENATE_NOMINATION_ID_PATTERN,
+    STATE_CHARTER_ID_PATTERN,
     URI_PREFIX_CMS_CCN,
     URI_PREFIX_CMS_PAC_ID,
     URI_PREFIX_CONGRESSIONAL_INSTITUTION,
@@ -103,6 +105,7 @@ from refspec.spicyentities import (
     SecCikKey,
     SecCrdNumberKey,
     SenateNominationIdKey,
+    StateCharterIdKey,
     UeiKey,
     WitnessAppearanceKey,
     definition_concept_urn,
@@ -1002,3 +1005,76 @@ def test_wave3_keys_refuse_non_string_values(
         key_cls.parse(bad_value)  # type: ignore[arg-type]
     assert exc.value.code == code
     assert f"must be a str, got {expected_type}" in str(exc.value)
+
+
+# ---------------------------------------------------------------------------
+# Wave 4 scheme: U.S. state secretary-of-state composite charter IDs (Stream 4A)
+# ---------------------------------------------------------------------------
+
+
+def test_wave4_state_charter_id_key_from_samples_and_validation() -> None:
+    fx = json.loads((Path(__file__).with_name("fixtures") / "state-charter-ids-sample.json").read_bytes())
+    for value in fx["valid_ids"].values():
+        key = StateCharterIdKey.parse(value)
+        assert key.canonical_id == value
+        assert key.state_charter_id == value
+        jurisdiction, charter_number = value.split("|", 1)
+        assert key.jurisdiction == jurisdiction
+        assert key.state_code == jurisdiction[3:]
+        assert key.charter_number == charter_number
+        assert StateCharterIdKey.from_parts(jurisdiction, charter_number) == key
+
+    # Leading zeros stay verbatim text.
+    ct = StateCharterIdKey.parse("US-CT|0001234")
+    assert (ct.jurisdiction, ct.state_code, ct.charter_number) == ("US-CT", "CT", "0001234")
+    assert StateCharterIdKey.parse("US-NC|0001234.1").charter_number == "0001234.1"
+
+    # Exact 2-letter USPS set: 50 states + DC, PR, VI, GU, AS, MP.
+    valid_usps = (
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+        "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+        "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+        "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+        "DC", "PR", "VI", "GU", "AS", "MP",
+    )
+    assert len(valid_usps) == 56
+    for code in valid_usps:
+        parsed = StateCharterIdKey.parse(f"US-{code}|0001")
+        assert parsed.state_code == code
+        assert parsed.charter_number == "0001"
+
+    for bad_jurisdiction in ("US-XX|0001234", "US-ZZ|0001234", "US-UK|0001234", "US-AA|0001234"):
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            StateCharterIdKey.parse(bad_jurisdiction)
+        assert exc.value.code == "KEY-STATE-CHARTER-JURISDICTION"
+
+    for bad in fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            StateCharterIdKey.parse(bad)
+        assert exc.value.code == "KEY-STATE-CHARTER-FORMAT"
+
+    for key_name, float_bad in fx["parser_semantic_rejections"].items():
+        if key_name == "note":
+            continue
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            StateCharterIdKey.parse(float_bad)
+        assert exc.value.code == "KEY-STATE-CHARTER-FLOAT-COERCED"
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        StateCharterIdKey.parse("US-FL|00042.0")
+    assert exc.value.code == "KEY-STATE-CHARTER-FLOAT-COERCED"
+
+    for bad_value, expected_type in ((123, "int"), (True, "bool"), (None, "NoneType")):
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            StateCharterIdKey.parse(bad_value)  # type: ignore[arg-type]
+        assert exc.value.code == "KEY-STATE-CHARTER-FORMAT"
+        assert f"must be a str, got {expected_type}" in str(exc.value)
+
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        StateCharterIdKey.from_parts("US-CT", 1234)  # type: ignore[arg-type]
+    assert exc.value.code == "KEY-STATE-CHARTER-FORMAT"
+
+    assert CONCEPT_STATE_CHARTER_ID == "urn:ddk:corporate:concept:state-charter-id"
+    assert STATE_CHARTER_ID_PATTERN == load_definition("state-charter-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("state-charter-id") == "once_per_entity"
+    assert not hasattr(StateCharterIdKey, "uri")
