@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parents[2]
 def test_packaged_definition_shapes_and_examples() -> None:
     definitions = load_all_definitions()
     assert tuple(definitions) == list_definitions() == EXPECTED_DEFINITION_NAMES
-    assert len(definitions) == 70
+    assert len(definitions) == 83
     concepts = set()
     for name, definition in definitions.items():
         assert definition["logicalType"] == "string"
@@ -235,6 +235,19 @@ assert entities.CongressionalInstitutionIdKey.parse("us-senate").uri == "urn:ref
 assert entities.FaraRegIdKey.parse("7812").canonical_id == "7812"
 assert entities.OfacUidKey.parse("4632").canonical_id == "4632"
 assert entities.SamExclusionIdKey.parse("46f774dc-79c1-4a03-b480-21a39b3069c8").canonical_id == "46f774dc-79c1-4a03-b480-21a39b3069c8"
+assert entities.CmsPacIdKey.parse("0840777934").uri == "urn:ref:cms-pac-id:0840777934"
+assert entities.CmsCcnKey.parse("077229").uri == "urn:ref:cms-ccn:077229"
+assert entities.GleifRaEntityKey.parse("RA000744|US|35444").ra_code == "RA000744"
+assert entities.IsoBicKey.parse("CHASUS33XXX").is_branch is True
+assert entities.IsoMicKey.parse("XNYS").canonical_id == "XNYS"
+assert entities.SecCrdNumberKey.parse("104518").uri == "urn:sec:crd:104518"
+assert entities.SecAdvFileNumberKey.parse("802-74518").adviser_type == "ERA"
+assert entities.DotgovDomainKey.parse("cisa.gov").canonical_id == "cisa.gov"
+assert entities.OcdPersonIdKey.parse("ocd-person/00018a08-3a14-4d62-9214-2d845f5080f1").canonical_id.startswith("ocd-person/")
+assert entities.OcdOrganizationIdKey.parse("ocd-organization/11112222-3333-4444-8555-666677778888").canonical_id.startswith("ocd-organization/")
+assert entities.FccFrnKey.parse("0001234567").canonical_id == "0001234567"
+assert entities.EpaFrsIdKey.parse("110000350174").canonical_id == "110000350174"
+assert entities.EpaTriFacilityIdKey.parse("77536DXNLL2401S").canonical_id == "77536DXNLL2401S"
 bridge = entities.RegulatoryLegislativeBridgeKey.parse("ACF-2026-0595:119-hr-1:subject_reference")
 assert bridge.uri.endswith("ACF-2026-0595:119-hr-1:subject_reference")
 
@@ -299,7 +312,9 @@ def test_identifier_scheme_registry_fields() -> None:
     # The merge-guard anchors the design review named, pinned explicitly.
     for safe in ("bioguide-id", "sec-cik", "uei", "npi", "fjc-nid", "wikidata-qid", "lei", "ipeds-unitid",
                  "thomas-committee-id", "pacer-pcl-court-id", "courtlistener-person-id", "scdb-justice-id",
-                 "congressional-institution-id", "fara-reg-id", "ofac-uid"):
+                 "congressional-institution-id", "fara-reg-id", "ofac-uid",
+                 "cms-pac-id", "sec-crd-number", "sec-adv-file-number",
+                 "ocd-person-id", "ocd-organization-id", "fcc-frn"):
         assert _refspec_props(definitions[safe], "multiplicity") == ["once_per_entity"], safe
     # Phase 2 evidence: LDA House IDs collide upstream (ss-cx8b); Bioguide re-issues
     # retired IDs (ss-azfz); ICPSR changes on party switch; page titles rename;
@@ -308,7 +323,9 @@ def test_identifier_scheme_registry_fields() -> None:
                    "federal-register-document-number", "lda-registrant-id", "bioguide-previous-id",
                    "ct-witness-appearance-key", "senate-nomination-id", "sam-exclusion-id",
                    "icpsr-id", "wikipedia-title", "ballotpedia-title", "house-history-id", "sec-series-id",
-                   "fpds-agency-code", "omb-agency-bureau-code", "federal-hierarchy-org-id", "lcnaf-id"):
+                   "fpds-agency-code", "omb-agency-bureau-code", "federal-hierarchy-org-id", "lcnaf-id",
+                   "cms-ccn", "gleif-ra-entity-id", "iso-bic", "iso-mic",
+                   "dotgov-domain", "epa-frs-id", "epa-tri-facility-id"):
         assert _refspec_props(definitions[unsafe], "multiplicity") == ["multiple"], unsafe
     # The schemes whose values are reused or shared say so.
     for noted in ("uei", "ein", "house-committee-code", "fjc-nid", "lda-client-id", "lda-lobbyist-id",
@@ -316,7 +333,10 @@ def test_identifier_scheme_registry_fields() -> None:
                   "wikipedia-title", "ballotpedia-title", "lcnaf-id", "federal-hierarchy-org-id", "fjc-court-id",
                   "ct-witness-appearance-key", "courtlistener-person-id", "scdb-justice-id",
                   "senate-nomination-id", "congressional-institution-id", "fara-reg-id", "ofac-uid",
-                  "sam-exclusion-id"):
+                  "sam-exclusion-id",
+                  "cms-pac-id", "cms-ccn", "gleif-ra-entity-id", "iso-bic", "iso-mic",
+                  "sec-crd-number", "sec-adv-file-number", "dotgov-domain",
+                  "ocd-person-id", "ocd-organization-id", "fcc-frn", "epa-frs-id", "epa-tri-facility-id"):
         assert _refspec_props(definitions[noted], "usageNote"), noted
 
     # Ratified ADJUDICATION D8 Amendment (2026-12-23): lda-registrant-id stays multiple and names all 4 House collisions.
@@ -461,6 +481,43 @@ def test_wave2_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> N
                 re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
                 assert py_hit is True and re2_hit is True, (name, value)
             for value in negatives:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is False and re2_hit is False, (name, value)
+    finally:
+        con.close()
+
+
+def test_wave3_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> None:
+    """All 13 Wave 3 scheme regexes compile cleanly in DuckDB RE2 and agree with Python re."""
+    import duckdb
+
+    fixture_map = {
+        "cms-pac-id": "cms-pac-ids-sample.json",
+        "cms-ccn": "cms-ccns-sample.json",
+        "gleif-ra-entity-id": "gleif-ra-entity-ids-sample.json",
+        "iso-bic": "iso-bics-sample.json",
+        "iso-mic": "iso-mics-sample.json",
+        "sec-crd-number": "sec-crd-numbers-sample.json",
+        "sec-adv-file-number": "sec-adv-file-numbers-sample.json",
+        "dotgov-domain": "dotgov-domains-sample.json",
+        "ocd-person-id": "ocd-person-ids-sample.json",
+        "ocd-organization-id": "ocd-organization-ids-sample.json",
+        "fcc-frn": "fcc-frns-sample.json",
+        "epa-frs-id": "epa-frs-ids-sample.json",
+        "epa-tri-facility-id": "epa-tri-facility-ids-sample.json",
+    }
+    con = duckdb.connect()
+    try:
+        for name, fixture_name in fixture_map.items():
+            fx = json.loads((FIXTURES / fixture_name).read_bytes())
+            pattern = load_definition(name)["logicalTypeOptions"]["pattern"]
+            compiled = re.compile(pattern)
+            for value in fx["valid_ids"].values():
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is True and re2_hit is True, (name, value)
+            for value in fx["invalid_ids"]:
                 py_hit = bool(compiled.fullmatch(value))
                 re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
                 assert py_hit is False and re2_hit is False, (name, value)

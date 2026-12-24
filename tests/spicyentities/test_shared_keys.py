@@ -10,45 +10,86 @@ import pytest
 
 from refspec.registry.govinfo_shapes import collection_of, known_collections
 from refspec.spicyentities import (
+    CMS_CCN_PATTERN,
+    CMS_PAC_ID_PATTERN,
+    CONCEPT_CMS_CCN,
+    CONCEPT_CMS_PAC_ID,
     CONCEPT_CONGRESSIONAL_INSTITUTION_ID,
     CONCEPT_COURTLISTENER_PERSON_ID,
+    CONCEPT_DOTGOV_DOMAIN,
+    CONCEPT_EPA_FRS_ID,
+    CONCEPT_EPA_TRI_FACILITY_ID,
     CONCEPT_FARA_REG_ID,
+    CONCEPT_FCC_FRN,
+    CONCEPT_GLEIF_RA_ENTITY_ID,
+    CONCEPT_ISO_BIC,
+    CONCEPT_ISO_MIC,
     CONCEPT_LDA_LOBBYIST_ID,
+    CONCEPT_OCD_ORGANIZATION_ID,
+    CONCEPT_OCD_PERSON_ID,
     CONCEPT_OFAC_UID,
     CONCEPT_REGULATORY_LEGISLATIVE_BRIDGE,
     CONCEPT_SAM_EXCLUSION_ID,
     CONCEPT_SCDB_JUSTICE_ID,
+    CONCEPT_SEC_ADV_FILE_NUMBER,
+    CONCEPT_SEC_CRD_NUMBER,
     CONCEPT_SENATE_NOMINATION_ID,
     CONGRESSIONAL_INSTITUTION_ID_PATTERN,
     COURTLISTENER_PERSON_ID_PATTERN,
+    DOTGOV_DOMAIN_PATTERN,
+    EPA_FRS_ID_PATTERN,
+    EPA_TRI_FACILITY_ID_PATTERN,
     FARA_REG_ID_PATTERN,
+    FCC_FRN_PATTERN,
+    GLEIF_RA_ENTITY_ID_PATTERN,
     INVERTED_BILL_DEFINITION,
+    ISO_BIC_PATTERN,
+    ISO_MIC_PATTERN,
     LDA_LOBBYIST_ID_PATTERN,
+    OCD_ORGANIZATION_ID_PATTERN,
+    OCD_PERSON_ID_PATTERN,
     OFAC_UID_PATTERN,
     ORG_ID_DEFINITION,
     PERSON_ID_DEFINITION,
     REGULATORY_LEGISLATIVE_BRIDGE_DEFINITION,
     SAM_EXCLUSION_ID_PATTERN,
     SCDB_JUSTICE_ID_PATTERN,
+    SEC_ADV_FILE_NUMBER_PATTERN,
+    SEC_CRD_NUMBER_PATTERN,
     SENATE_NOMINATION_ID_PATTERN,
+    URI_PREFIX_CMS_CCN,
+    URI_PREFIX_CMS_PAC_ID,
     URI_PREFIX_CONGRESSIONAL_INSTITUTION,
     URI_PREFIX_ORG,
     URI_PREFIX_PERSON,
+    URI_PREFIX_SEC_ADV_FILE,
+    URI_PREFIX_SEC_CRD,
     URI_PREFIX_SPICYGOV_DOCUMENT,
     BillKey,
     BioguideKey,
+    CmsCcnKey,
+    CmsPacIdKey,
     CongressBillKey,
     CongressionalInstitutionIdKey,
     CourtListenerPersonIdKey,
+    DotgovDomainKey,
     EinKey,
+    EpaFrsIdKey,
+    EpaTriFacilityIdKey,
     FaraRegIdKey,
+    FccFrnKey,
     FecCandidateKey,
     FecCommitteeKey,
     FjcJudgeKey,
+    GleifRaEntityKey,
     GovInfoPackageKey,
+    IsoBicKey,
+    IsoMicKey,
     KeyErrorDiagnostic,
     LdaLobbyistIdKey,
     NpiKey,
+    OcdOrganizationIdKey,
+    OcdPersonIdKey,
     OfacUidKey,
     OrganizationKey,
     PersonKey,
@@ -58,7 +99,9 @@ from refspec.spicyentities import (
     RollCallKey,
     SamExclusionIdKey,
     ScdbJusticeIdKey,
+    SecAdvFileNumberKey,
     SecCikKey,
+    SecCrdNumberKey,
     SenateNominationIdKey,
     UeiKey,
     WitnessAppearanceKey,
@@ -714,6 +757,212 @@ def test_fara_ofac_and_sam_exclusion_keys_from_live_samples() -> None:
 )
 @pytest.mark.parametrize(("bad_value", "expected_type"), [(123, "int"), (True, "bool"), (None, "NoneType")])
 def test_wave2_keys_refuse_non_string_values(
+    key_cls: type, code: str, bad_value: object, expected_type: str
+) -> None:
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        key_cls.parse(bad_value)  # type: ignore[arg-type]
+    assert exc.value.code == code
+    assert f"must be a str, got {expected_type}" in str(exc.value)
+
+
+# ---------------------------------------------------------------------------
+# Wave 3 schemes: CMS, GLEIF/ISO, SEC ADV, and Gov/Infra (Streams 3A-3D)
+# ---------------------------------------------------------------------------
+
+
+def test_wave3_cms_keys_from_live_samples_and_zero_padding() -> None:
+    pac_fx = json.loads((Path(__file__).with_name("fixtures") / "cms-pac-ids-sample.json").read_bytes())
+    for value in pac_fx["valid_ids"].values():
+        key = CmsPacIdKey.parse(value)
+        assert key.pac_id == key.canonical_id == value
+        assert key.uri == f"{URI_PREFIX_CMS_PAC_ID}{value}"
+        assert CmsPacIdKey.parse(key.uri) == key
+    assert CmsPacIdKey.from_unpadded("42198374").canonical_id == "0042198374"
+    for bad in (*pac_fx["invalid_ids"], *pac_fx["rejected_semantic_ids"]):
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            CmsPacIdKey.parse(bad)
+        assert exc.value.code == "KEY-CMS-PAC-ID-FORMAT"
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        CmsPacIdKey.from_unpadded("0")
+    assert exc.value.code == "KEY-CMS-PAC-ID-FORMAT"
+    assert CONCEPT_CMS_PAC_ID == "urn:ddk:healthcare:concept:cms-pac-id"
+    assert CMS_PAC_ID_PATTERN == load_definition("cms-pac-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("cms-pac-id") == "once_per_entity"
+
+    ccn_fx = json.loads((Path(__file__).with_name("fixtures") / "cms-ccns-sample.json").read_bytes())
+    for value in ccn_fx["valid_ids"].values():
+        key = CmsCcnKey.parse(value)
+        assert key.ccn == key.canonical_id == value
+        assert key.uri == f"{URI_PREFIX_CMS_CCN}{value}"
+        assert CmsCcnKey.parse(key.uri) == key
+    for bad in ccn_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            CmsCcnKey.parse(bad)
+        assert exc.value.code == "KEY-CMS-CCN-FORMAT"
+    assert CONCEPT_CMS_CCN == "urn:ddk:healthcare:concept:cms-ccn"
+    assert CMS_CCN_PATTERN == load_definition("cms-ccn")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("cms-ccn") == "multiple"
+
+
+def test_wave3_gleif_and_iso_keys_from_samples() -> None:
+    ra_fx = json.loads((Path(__file__).with_name("fixtures") / "gleif-ra-entity-ids-sample.json").read_bytes())
+    for value in ra_fx["valid_ids"].values():
+        key = GleifRaEntityKey.parse(value)
+        assert key.canonical_id == value
+        assert GleifRaEntityKey.from_parts(key.ra_code, key.jurisdiction, key.native_id) == key
+    fdic_key = GleifRaEntityKey.parse("RA000744|US|35444")
+    assert (fdic_key.ra_code, fdic_key.jurisdiction, fdic_key.native_id) == ("RA000744", "US", "35444")
+    for bad in ra_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            GleifRaEntityKey.parse(bad)
+        assert exc.value.code == "KEY-GLEIF-RA-ENTITY-FORMAT"
+    for sentinel in ("RA888888|US|12345", "RA999999|GB|99999"):
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            GleifRaEntityKey.parse(sentinel)
+        assert exc.value.code == "KEY-GLEIF-RA-ENTITY-SENTINEL"
+    assert CONCEPT_GLEIF_RA_ENTITY_ID == "urn:ddk:corporate:concept:gleif-ra-entity-id"
+    assert GLEIF_RA_ENTITY_ID_PATTERN == load_definition("gleif-ra-entity-id")["logicalTypeOptions"]["pattern"]
+    assert _multiplicity("gleif-ra-entity-id") == "multiple"
+
+    bic_fx = json.loads((Path(__file__).with_name("fixtures") / "iso-bics-sample.json").read_bytes())
+    for value in bic_fx["valid_ids"].values():
+        key = IsoBicKey.parse(value)
+        assert key.canonical_id == value
+        assert key.is_branch == (len(value) == 11)
+    for bad in bic_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            IsoBicKey.parse(bad)
+        assert exc.value.code == "KEY-ISO-BIC-FORMAT"
+    assert CONCEPT_ISO_BIC == "urn:ddk:corporate:concept:iso-bic"
+    assert ISO_BIC_PATTERN == load_definition("iso-bic")["logicalTypeOptions"]["pattern"]
+
+    mic_fx = json.loads((Path(__file__).with_name("fixtures") / "iso-mics-sample.json").read_bytes())
+    for value in mic_fx["valid_ids"].values():
+        assert IsoMicKey.parse(value).canonical_id == value
+    for bad in mic_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            IsoMicKey.parse(bad)
+        assert exc.value.code == "KEY-ISO-MIC-FORMAT"
+    assert CONCEPT_ISO_MIC == "urn:ddk:corporate:concept:iso-mic"
+    assert ISO_MIC_PATTERN == load_definition("iso-mic")["logicalTypeOptions"]["pattern"]
+
+
+def test_wave3_sec_adv_keys_from_samples() -> None:
+    crd_fx = json.loads((Path(__file__).with_name("fixtures") / "sec-crd-numbers-sample.json").read_bytes())
+    for value in crd_fx["valid_ids"].values():
+        key = SecCrdNumberKey.parse(value)
+        assert key.canonical_id == value
+        assert key.uri == f"{URI_PREFIX_SEC_CRD}{value}"
+        assert SecCrdNumberKey.parse(key.uri) == key
+    for bad in crd_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            SecCrdNumberKey.parse(bad)
+        assert exc.value.code == "KEY-SEC-CRD-FORMAT"
+    assert CONCEPT_SEC_CRD_NUMBER == "urn:ddk:corporate:concept:sec-crd-number"
+    assert SEC_CRD_NUMBER_PATTERN == load_definition("sec-crd-number")["logicalTypeOptions"]["pattern"]
+
+    adv_fx = json.loads((Path(__file__).with_name("fixtures") / "sec-adv-file-numbers-sample.json").read_bytes())
+    for value in adv_fx["valid_ids"].values():
+        key = SecAdvFileNumberKey.parse(value)
+        assert key.canonical_id == value
+        assert key.uri == f"{URI_PREFIX_SEC_ADV_FILE}{value}"
+        assert SecAdvFileNumberKey.parse(key.uri) == key
+        assert key.adviser_type == ("RIA" if value.startswith("801-") else "ERA")
+    for bad in adv_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            SecAdvFileNumberKey.parse(bad)
+        assert exc.value.code == "KEY-SEC-ADV-FILE-FORMAT"
+    assert CONCEPT_SEC_ADV_FILE_NUMBER == "urn:ddk:corporate:concept:sec-adv-file-number"
+    assert SEC_ADV_FILE_NUMBER_PATTERN == load_definition("sec-adv-file-number")["logicalTypeOptions"]["pattern"]
+
+
+def test_wave3_gov_infra_keys_from_samples() -> None:
+    dotgov_fx = json.loads((Path(__file__).with_name("fixtures") / "dotgov-domains-sample.json").read_bytes())
+    for value in dotgov_fx["valid_ids"].values():
+        assert DotgovDomainKey.parse(value).canonical_id == value
+    for bad in dotgov_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            DotgovDomainKey.parse(bad)
+        assert exc.value.code == "KEY-DOTGOV-DOMAIN-FORMAT"
+    assert CONCEPT_DOTGOV_DOMAIN == "urn:ddk:gov-infra:concept:dotgov-domain"
+    assert DOTGOV_DOMAIN_PATTERN == load_definition("dotgov-domain")["logicalTypeOptions"]["pattern"]
+
+    ocd_p_fx = json.loads((Path(__file__).with_name("fixtures") / "ocd-person-ids-sample.json").read_bytes())
+    for value in ocd_p_fx["valid_ids"].values():
+        key = OcdPersonIdKey.parse(value)
+        assert key.canonical_id == value
+        assert value.endswith(key.uuid)
+    for bad in ocd_p_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            OcdPersonIdKey.parse(bad)
+        assert exc.value.code == "KEY-OCD-PERSON-FORMAT"
+    assert CONCEPT_OCD_PERSON_ID == "urn:ddk:legislative:concept:ocd-person-id"
+    assert OCD_PERSON_ID_PATTERN == load_definition("ocd-person-id")["logicalTypeOptions"]["pattern"]
+
+    ocd_o_fx = json.loads((Path(__file__).with_name("fixtures") / "ocd-organization-ids-sample.json").read_bytes())
+    for value in ocd_o_fx["valid_ids"].values():
+        key = OcdOrganizationIdKey.parse(value)
+        assert key.canonical_id == value
+        assert value.endswith(key.uuid)
+    for bad in ocd_o_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            OcdOrganizationIdKey.parse(bad)
+        assert exc.value.code == "KEY-OCD-ORGANIZATION-FORMAT"
+    assert CONCEPT_OCD_ORGANIZATION_ID == "urn:ddk:legislative:concept:ocd-organization-id"
+    assert OCD_ORGANIZATION_ID_PATTERN == load_definition("ocd-organization-id")["logicalTypeOptions"]["pattern"]
+
+    frn_fx = json.loads((Path(__file__).with_name("fixtures") / "fcc-frns-sample.json").read_bytes())
+    for value in frn_fx["valid_ids"].values():
+        assert FccFrnKey.parse(value).canonical_id == value
+    assert FccFrnKey.from_unpadded("1234567").canonical_id == "0001234567"
+    for bad in (*frn_fx["invalid_ids"], *frn_fx["semantically_rejected_ids"]):
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            FccFrnKey.parse(bad)
+        assert exc.value.code == "KEY-FCC-FRN-FORMAT"
+    assert CONCEPT_FCC_FRN == "urn:ddk:telecom:concept:fcc-frn"
+    assert FCC_FRN_PATTERN == load_definition("fcc-frn")["logicalTypeOptions"]["pattern"]
+
+    frs_fx = json.loads((Path(__file__).with_name("fixtures") / "epa-frs-ids-sample.json").read_bytes())
+    for value in frs_fx["valid_ids"].values():
+        assert EpaFrsIdKey.parse(value).canonical_id == value
+    for bad in frs_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            EpaFrsIdKey.parse(bad)
+        assert exc.value.code == "KEY-EPA-FRS-FORMAT"
+    assert CONCEPT_EPA_FRS_ID == "urn:ddk:environment:concept:epa-frs-id"
+    assert EPA_FRS_ID_PATTERN == load_definition("epa-frs-id")["logicalTypeOptions"]["pattern"]
+
+    tri_fx = json.loads((Path(__file__).with_name("fixtures") / "epa-tri-facility-ids-sample.json").read_bytes())
+    for value in tri_fx["valid_ids"].values():
+        assert EpaTriFacilityIdKey.parse(value).canonical_id == value
+    for bad in tri_fx["invalid_ids"]:
+        with pytest.raises(KeyErrorDiagnostic) as exc:
+            EpaTriFacilityIdKey.parse(bad)
+        assert exc.value.code == "KEY-EPA-TRI-FACILITY-FORMAT"
+    assert CONCEPT_EPA_TRI_FACILITY_ID == "urn:ddk:environment:concept:epa-tri-facility-id"
+    assert EPA_TRI_FACILITY_ID_PATTERN == load_definition("epa-tri-facility-id")["logicalTypeOptions"]["pattern"]
+
+
+@pytest.mark.parametrize(
+    ("key_cls", "code"),
+    [
+        (CmsPacIdKey, "KEY-CMS-PAC-ID-FORMAT"),
+        (CmsCcnKey, "KEY-CMS-CCN-FORMAT"),
+        (GleifRaEntityKey, "KEY-GLEIF-RA-ENTITY-FORMAT"),
+        (IsoBicKey, "KEY-ISO-BIC-FORMAT"),
+        (IsoMicKey, "KEY-ISO-MIC-FORMAT"),
+        (SecCrdNumberKey, "KEY-SEC-CRD-FORMAT"),
+        (SecAdvFileNumberKey, "KEY-SEC-ADV-FILE-FORMAT"),
+        (DotgovDomainKey, "KEY-DOTGOV-DOMAIN-FORMAT"),
+        (OcdPersonIdKey, "KEY-OCD-PERSON-FORMAT"),
+        (OcdOrganizationIdKey, "KEY-OCD-ORGANIZATION-FORMAT"),
+        (FccFrnKey, "KEY-FCC-FRN-FORMAT"),
+        (EpaFrsIdKey, "KEY-EPA-FRS-FORMAT"),
+        (EpaTriFacilityIdKey, "KEY-EPA-TRI-FACILITY-FORMAT"),
+    ],
+)
+@pytest.mark.parametrize(("bad_value", "expected_type"), [(123, "int"), (True, "bool"), (None, "NoneType")])
+def test_wave3_keys_refuse_non_string_values(
     key_cls: type, code: str, bad_value: object, expected_type: str
 ) -> None:
     with pytest.raises(KeyErrorDiagnostic) as exc:
