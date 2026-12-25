@@ -1,0 +1,41 @@
+{
+  "description": "GLEIF-mapped 10-character uppercase alphanumeric QCC (Qichacha) enterprise code beginning with 'Q'.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^Q[A-Z0-9]{9}$"
+  },
+  "examples": [
+    "QKYS4PT7M2",
+    "QCZDE55J4G",
+    "QIEKU5JMP1",
+    "QNG9VK6WKG"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:qcc"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "GLEIF Official Mapping v2 QCC (Qichacha) 10-character uppercase alphanumeric code beginning with 'Q' (2.03M LEI-QCC pairs; letters I and O are valid characters, unlike SAM UEI/DLA CAGE). Multiplicity is multiple (third-party commercial directory key, non-merge-key); anchor legal-entity merges on GLEIF LEI."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.gleif.org/en/lei-data/lei-mapping/download-qcc-to-lei-relationship-files"
+    }
+  ]
+}

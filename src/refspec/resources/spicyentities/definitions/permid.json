@@ -1,0 +1,45 @@
+{
+  "description": "LSEG (formerly Refinitiv) 10-digit Permanent Identifier (PermID) for organizations, distributed via GLEIF Official Mapping v2.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[0-9]{10}$"
+  },
+  "examples": [
+    "4296458922",
+    "5000685881",
+    "5057489009"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:permid"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "LSEG 10-digit Organization Permanent Identifier (PermID) distributed via GLEIF Official Mapping v2 (3.22M LEI-PermID pairs). Reject all-zero sentinel 0000000000 in parser validation; rare upstream 16-digit anomalies observed in GLEIF LEI-PermID releases (3 of 3,224,039 rows) fail this grammar and must be quarantined rather than coerced."
+    },
+    {
+      "vendor": "refspec",
+      "property": "resolver",
+      "value": "https://permid.org/1-$1"
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://permid.org/"
+    }
+  ]
+}

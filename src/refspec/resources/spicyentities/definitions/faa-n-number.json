@@ -1,0 +1,42 @@
+{
+  "description": "FAA U.S. civil aircraft registration N-number (optional leading 'N' followed by 1 to 5 characters starting with digits 1-9 and excluding letters I and O).",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^N?[1-9][0-9A-HJ-NP-Z]{0,4}$"
+  },
+  "examples": [
+    "100",
+    "1000A",
+    "N1000A",
+    "N12345",
+    "9999Z"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:transportation:concept:faa-n-number"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a U.S. civil aircraft asset rather than a legal owner: FAA ReleasableAircraft MASTER.txt stores values without the leading 'N' (e.g. '1000A'), whereas public citations prepend 'N' ('N1000A'). Aircraft routinely change corporate owners, lessees, and owner trusts; never merge organizations on faa_n_number, and strip TYPE REGISTRANT='1' individual rows before public release."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download"
+    }
+  ]
+}

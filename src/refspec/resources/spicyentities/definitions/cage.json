@@ -1,0 +1,41 @@
+{
+  "description": "U.S. Defense Logistics Agency (DLA) 5-character Commercial and Government Entity (CAGE) facility/location code using uppercase ASCII alphanumerics excluding letters I and O.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[A-HJ-NP-Z0-9]{5}$"
+  },
+  "examples": [
+    "53YC5",
+    "6M9A6",
+    "1B148",
+    "7UNS3"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:procurement:concept:cage"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a physical facility or SAM registration location rather than a legal entity (reusing ^[A-HJ-NP-Z0-9]{5}$ from refspec.registry.uei_cage_identifiers): one corporation frequently holds many CAGE codes across facilities. Use SAM UEI or LEI as the legal-entity merge anchor. Note NATO NCAGE international-organization codes in SAM.gov (e.g. I9072 for UN OCHA, I9033 for WHO) start with 'I' and fall outside U.S. DLA CAGE syntax."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.dla.mil/Working-With-DLA/Applications/Details/Article/2920893/cage-code-commercial-and-government-entity-code/"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "description": "GSA Federal Advisory Committee Act (FACA) Database numeric Committee Number uniquely identifying a federal advisory committee.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[1-9][0-9]{0,7}$"
+  },
+  "examples": [
+    "71",
+    "100",
+    "2594",
+    "84688"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:regulatory:concept:faca-committee-id"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "GSA FACA Database numeric Committee Number ('Committee Number' in FY2019-FY2024 CSV exports and 'Committee No' in FY2025 XLSX). Distinct from the internal Salesforce Committee System ID ('COM-xxxxxx'). Note FACAMemberList2025.xlsx serializes Committee No as Excel floats (e.g. '100.0'); ingest parsers must strip exact '.0' float suffixes before validation."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.facadatabase.gov/"
+    }
+  ]
+}

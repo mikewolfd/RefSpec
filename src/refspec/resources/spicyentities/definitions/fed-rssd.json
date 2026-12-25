@@ -1,0 +1,46 @@
+{
+  "description": "Federal Reserve Board National Information Center (NIC) numeric RSSD identifier assigned uniquely to each financial institution, bank holding company, branch, or affiliate.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[1-9][0-9]{0,9}$"
+  },
+  "examples": [
+    "37",
+    "73",
+    "1039502",
+    "6211198"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:fed-rssd"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "Federal Reserve Board National Information Center (NIC) Research, Statistics, Supervision, and Discount (RSSD) positive integer without leading zeros. Merge-safe once_per_entity identifier bridging FFIEC NIC attributes, parent-offspring relationships, charter transformations, FDIC BankFind, NCUA Call Reports, and HMDA reporters."
+    },
+    {
+      "vendor": "refspec",
+      "property": "resolver",
+      "value": "https://www.ffiec.gov/npw/Institution/Profile/$1"
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.ffiec.gov/npw/"
+    }
+  ]
+}

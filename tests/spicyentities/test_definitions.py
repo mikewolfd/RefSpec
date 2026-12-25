@@ -42,7 +42,7 @@ def test_definitions_bundle_rebuild_and_standalone_consumer(tmp_path: Path) -> N
         subprocess.run([sys.executable, tool, "build", dest], check=True)
     bundle = first / name
     data = bundle.read_bytes()
-    assert len(data) < 100_000 and data == (second / name).read_bytes()
+    assert len(data) < 200_000 and data == (second / name).read_bytes()
     assert json.loads(data) == {"schemaVersion": 1, "definitions": source}
     digest = sha256(data).hexdigest()
     for dest in (first, second):
@@ -115,7 +115,7 @@ def test_definitions_bundle_rebuild_and_standalone_consumer(tmp_path: Path) -> N
 def test_packaged_definition_shapes_and_examples() -> None:
     definitions = load_all_definitions()
     assert tuple(definitions) == list_definitions() == EXPECTED_DEFINITION_NAMES
-    assert len(definitions) == 99
+    assert len(definitions) == 113
     concepts = set()
     for name, definition in definitions.items():
         assert definition["logicalType"] == "string"
@@ -357,6 +357,20 @@ assert entities.FccFrnKey.parse("0001234567").canonical_id == "0001234567"
 assert entities.EpaFrsIdKey.parse("110000350174").canonical_id == "110000350174"
 assert entities.EpaTriFacilityIdKey.parse("77536DXNLL2401S").canonical_id == "77536DXNLL2401S"
 assert entities.StateCharterIdKey.parse("US-CT|0001234").charter_number == "0001234"
+assert entities.CageKey.parse("53YC5").canonical_id == "53YC5"
+assert entities.DunsKey.parse("001004258").canonical_id == "001004258"
+assert entities.FedRssdKey.parse("1039502").canonical_id == "1039502"
+assert entities.PermIdKey.parse("4296458922").canonical_id == "4296458922"
+assert entities.QccKey.parse("QKYS4PT7M2").canonical_id == "QKYS4PT7M2"
+assert entities.NrcDocketKey.parse("05000313").canonical_id == "05000313"
+assert entities.FaaNNumberKey.parse("N1000A").canonical_id == "N1000A"
+assert entities.FccFacilityIdKey.parse("125").canonical_id == "125"
+assert entities.PcaobFirmIdKey.parse("34").canonical_id == "34"
+assert entities.OlmsFileNumKey.parse("E-00042").canonical_id == "E-00042"
+assert entities.FacaCommitteeIdKey.parse("84688").canonical_id == "84688"
+assert entities.NcuaCharterKey.parse("68590").canonical_id == "68590"
+assert entities.FercCidKey.parse("C000191").canonical_id == "C000191"
+assert entities.DolEbsaEinPnKey.parse("261640968-001").plan_number == "001"
 bridge = entities.RegulatoryLegislativeBridgeKey.parse("ACF-2026-0595:119-hr-1:subject_reference")
 assert bridge.uri.endswith("ACF-2026-0595:119-hr-1:subject_reference")
 
@@ -426,7 +440,8 @@ def test_identifier_scheme_registry_fields() -> None:
                  "congressional-institution-id", "fara-reg-id", "ofac-uid",
                  "cms-pac-id", "sec-crd-number", "sec-adv-file-number",
                  "ocd-person-id", "ocd-organization-id", "fcc-frn",
-                 "state-charter-id"):
+                 "state-charter-id",
+                 "fed-rssd", "permid", "pcaob-firm-id", "faca-committee-id", "ncua-charter", "ferc-cid"):
         assert _refspec_props(definitions[safe], "multiplicity") == ["once_per_entity"], safe
     # Phase 2 evidence: LDA House IDs collide upstream (ss-cx8b); Bioguide re-issues
     # retired IDs (ss-azfz); ICPSR changes on party switch; page titles rename;
@@ -438,7 +453,9 @@ def test_identifier_scheme_registry_fields() -> None:
                    "icpsr-id", "wikipedia-title", "ballotpedia-title", "house-history-id", "sec-series-id",
                    "fpds-agency-code", "omb-agency-bureau-code", "federal-hierarchy-org-id", "lcnaf-id",
                    "cms-ccn", "gleif-ra-entity-id", "iso-bic", "iso-mic",
-                   "dotgov-domain", "epa-frs-id", "epa-tri-facility-id"):
+                   "dotgov-domain", "epa-frs-id", "epa-tri-facility-id",
+                   "cage", "duns", "qcc", "nrc-docket", "faa-n-number",
+                   "fcc-facility-id", "olms-file-num", "dol-ebsa-ein-pn"):
         assert _refspec_props(definitions[unsafe], "multiplicity") == ["multiple"], unsafe
     # The schemes whose values are reused or shared say so.
     for noted in ("uei", "ein", "house-committee-code", "fjc-nid", "lda-client-id", "lda-lobbyist-id",
@@ -452,7 +469,10 @@ def test_identifier_scheme_registry_fields() -> None:
                   "cms-pac-id", "cms-ccn", "gleif-ra-entity-id", "iso-bic", "iso-mic",
                   "sec-crd-number", "sec-adv-file-number", "dotgov-domain",
                   "ocd-person-id", "ocd-organization-id", "fcc-frn", "epa-frs-id", "epa-tri-facility-id",
-                  "state-charter-id"):
+                  "state-charter-id",
+                  "cage", "duns", "fed-rssd", "permid", "qcc", "nrc-docket", "faa-n-number",
+                  "fcc-facility-id", "pcaob-firm-id", "olms-file-num", "faca-committee-id",
+                  "ncua-charter", "ferc-cid", "dol-ebsa-ein-pn"):
         assert _refspec_props(definitions[noted], "usageNote"), noted
 
     # Ratified ADJUDICATION D8 Amendment (2026-12-23): lda-registrant-id stays multiple and names all 4 House collisions.
@@ -867,5 +887,35 @@ def test_epa_tri_w_pos5_trifd_duckdb_re2_parity() -> None:
         for invalid in ("0096wMLNSDCALLE", "009W0MLNSDCALLE", "ABCDE1234567890"):
             assert bool(compiled.fullmatch(invalid)) is False
             assert bool(con.execute("SELECT regexp_full_match(?, ?)", [invalid, pattern]).fetchone()[0]) is False
+    finally:
+        con.close()
+
+
+def test_v73_scheme_patterns_match_identically_in_duckdb_re2_and_python() -> None:
+    """All 14 seed-v73 scheme regexes compile cleanly in DuckDB RE2 and agree with Python re."""
+    import duckdb
+
+    from refspec.registry.uei_cage_identifiers import _CAGE_PATTERN
+
+    assert load_definition("cage")["logicalTypeOptions"]["pattern"] == _CAGE_PATTERN.pattern
+    fx = json.loads((FIXTURES / "v73-schemes-sample.json").read_bytes())
+    assert len(fx["schemes"]) == 14
+    con = duckdb.connect()
+    try:
+        for name, spec in fx["schemes"].items():
+            pattern = load_definition(name)["logicalTypeOptions"]["pattern"]
+            compiled = re.compile(pattern)
+            for value in spec["valid"]:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is True and re2_hit is True, (name, value)
+            for value in spec["invalid"]:
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is False and re2_hit is False, (name, value)
+            for value in spec.get("rejected_semantic", ()):
+                py_hit = bool(compiled.fullmatch(value))
+                re2_hit = bool(con.execute("SELECT regexp_full_match(?, ?)", [value, pattern]).fetchone()[0])
+                assert py_hit is True and re2_hit is True, (name, value)
     finally:
         con.close()

@@ -67,6 +67,7 @@ __all__ = [
     "BILL_DEFINITION",
     "BIOGUIDE_DEFINITION",
     "BIOGUIDE_PATTERN",
+    "CAGE_PATTERN",
     "CANONICAL_BILL_DEFINITION",
     "CANONICAL_BILL_PATTERN",
     "CD_118_PATTERN",
@@ -82,6 +83,7 @@ __all__ = [
     "CMS_PAC_ID_PATTERN",
     "CONCEPT_BILL_ID",
     "CONCEPT_BIOGUIDE_ID",
+    "CONCEPT_CAGE",
     "CONCEPT_CD_118",
     "CONCEPT_CD_119",
     "CONCEPT_CD_120",
@@ -98,16 +100,23 @@ __all__ = [
     "CONCEPT_COURTLISTENER_DOCKET_ID",
     "CONCEPT_COURTLISTENER_PERSON_ID",
     "CONCEPT_CT_TOWN_FIPS",
+    "CONCEPT_DOL_EBSA_EIN_PN",
     "CONCEPT_DOTGOV_DOMAIN",
+    "CONCEPT_DUNS",
     "CONCEPT_EIN",
     "CONCEPT_EPA_FRS_ID",
     "CONCEPT_EPA_TRI_FACILITY_ID",
     "CONCEPT_EVENT_ID",
+    "CONCEPT_FAA_N_NUMBER",
+    "CONCEPT_FACA_COMMITTEE_ID",
     "CONCEPT_FARA_REG_ID",
+    "CONCEPT_FCC_FACILITY_ID",
     "CONCEPT_FCC_FRN",
     "CONCEPT_FEC_CANDIDATE_ID",
     "CONCEPT_FEC_COMMITTEE_ID",
     "CONCEPT_FEDERAL_REGISTER_DOC",
+    "CONCEPT_FED_RSSD",
+    "CONCEPT_FERC_CID",
     "CONCEPT_FJC_NID",
     "CONCEPT_GLEIF_RA_ENTITY_ID",
     "CONCEPT_GOVINFO_PACKAGE_ID",
@@ -117,14 +126,20 @@ __all__ = [
     "CONCEPT_LDA_CLIENT_ID",
     "CONCEPT_LDA_LOBBYIST_ID",
     "CONCEPT_LDA_REGISTRANT_ID",
+    "CONCEPT_NCUA_CHARTER",
     "CONCEPT_NPI",
+    "CONCEPT_NRC_DOCKET",
     "CONCEPT_OCD_DIVISION_ID",
     "CONCEPT_OCD_ORGANIZATION_ID",
     "CONCEPT_OCD_PERSON_ID",
     "CONCEPT_OFAC_UID",
+    "CONCEPT_OLMS_FILE_NUM",
     "CONCEPT_ORG_ID",
+    "CONCEPT_PCAOB_FIRM_ID",
+    "CONCEPT_PERMID",
     "CONCEPT_PERSON_ID",
     "CONCEPT_PUBLISHER_DATE_TEXT",
+    "CONCEPT_QCC",
     "CONCEPT_REGULATORY_AGENCY_CODE",
     "CONCEPT_REGULATORY_COMMENT_ID",
     "CONCEPT_REGULATORY_DOCKET_ID",
@@ -157,12 +172,17 @@ __all__ = [
     "CT_LEGACY_COUNTY_FIPS",
     "CT_PLANNING_REGION_FIPS",
     "CT_TOWN_FIPS_PATTERN",
+    "DOL_EBSA_EIN_PN_PATTERN",
     "DOTGOV_DOMAIN_PATTERN",
+    "DUNS_PATTERN",
     "EAVS_STATE_ABBRS",
     "EIN_PATTERN",
     "EPA_FRS_ID_PATTERN",
     "EPA_TRI_FACILITY_ID_PATTERN",
+    "FAA_N_NUMBER_PATTERN",
+    "FACA_COMMITTEE_ID_PATTERN",
     "FARA_REG_ID_PATTERN",
+    "FCC_FACILITY_ID_PATTERN",
     "FCC_FRN_PATTERN",
     "FEC_CANDIDATE_DEFINITION",
     "FEC_CANDIDATE_PATTERN",
@@ -170,6 +190,8 @@ __all__ = [
     "FEC_COMMITTEE_PATTERN",
     "FEDERAL_REGISTER_DOC_DEFINITION",
     "FEDERAL_REGISTER_DOC_PATTERN",
+    "FED_RSSD_PATTERN",
+    "FERC_CID_PATTERN",
     "FJC_NID_PATTERN",
     "GLEIF_RA_ENTITY_ID_PATTERN",
     "GOVINFO_ISSUE_PACKAGE_PATTERN",
@@ -186,17 +208,23 @@ __all__ = [
     "LDA_CLIENT_ID_PATTERN",
     "LDA_LOBBYIST_ID_PATTERN",
     "LDA_REGISTRANT_ID_PATTERN",
+    "NCUA_CHARTER_PATTERN",
     "NONVOTING_CONGRESSIONAL_STATE_FIPS",
     "NPI_PATTERN",
+    "NRC_DOCKET_PATTERN",
     "OCD_DIVISION_ID_PATTERN",
     "OCD_ORGANIZATION_ID_PATTERN",
     "OCD_PERSON_ID_PATTERN",
     "OFAC_UID_PATTERN",
+    "OLMS_FILE_NUM_PATTERN",
     "ORG_ID_DEFINITION",
     "ORG_ID_PATTERN",
+    "PCAOB_FIRM_ID_PATTERN",
+    "PERMID_PATTERN",
     "PERSON_ID_DEFINITION",
     "PERSON_ID_PATTERN",
     "PUBLISHER_DATE_TEXT_PATTERN",
+    "QCC_PATTERN",
     "REGULATORY_AGENCY_CODE_PATTERN",
     "REGULATORY_COMMENT_DEFINITION",
     "REGULATORY_COMMENT_PATTERN",
@@ -257,6 +285,7 @@ __all__ = [
     "ZCTA5_PATTERN",
     "BillKey",
     "BioguideKey",
+    "CageKey",
     "Cd118Key",
     "Cd119Key",
     "Cd120Key",
@@ -271,15 +300,22 @@ __all__ = [
     "CourtListenerPersonIdKey",
     "CtTownFipsKey",
     "DocketKey",
+    "DolEbsaEinPnKey",
     "DotgovDomainKey",
+    "DunsKey",
     "EinKey",
     "EpaFrsIdKey",
     "EpaTriFacilityIdKey",
+    "FaaNNumberKey",
+    "FacaCommitteeIdKey",
     "FaraRegIdKey",
+    "FccFacilityIdKey",
     "FccFrnKey",
     "FecCandidateKey",
     "FecCommitteeKey",
+    "FedRssdKey",
     "FederalRegisterDocKey",
+    "FercCidKey",
     "FjcJudgeKey",
     "GleifRaEntityKey",
     "GovInfoPackageKey",
@@ -288,13 +324,19 @@ __all__ = [
     "IsoMicKey",
     "KeyErrorDiagnostic",
     "LdaLobbyistIdKey",
+    "NcuaCharterKey",
     "NpiKey",
+    "NrcDocketKey",
     "OcdDivisionIdKey",
     "OcdOrganizationIdKey",
     "OcdPersonIdKey",
     "OfacUidKey",
+    "OlmsFileNumKey",
     "OrganizationKey",
+    "PcaobFirmIdKey",
+    "PermIdKey",
     "PersonKey",
+    "QccKey",
     "RegulatoryCommentKey",
     "RegulatoryDocketKey",
     "RegulatoryDocumentKey",
@@ -396,6 +438,20 @@ FCC_FRN_PATTERN = _pattern("fcc-frn")
 EPA_FRS_ID_PATTERN = _pattern("epa-frs-id")
 EPA_TRI_FACILITY_ID_PATTERN = _pattern("epa-tri-facility-id")
 STATE_CHARTER_ID_PATTERN = _pattern("state-charter-id")
+CAGE_PATTERN = _pattern("cage")
+DUNS_PATTERN = _pattern("duns")
+FED_RSSD_PATTERN = _pattern("fed-rssd")
+PERMID_PATTERN = _pattern("permid")
+QCC_PATTERN = _pattern("qcc")
+NRC_DOCKET_PATTERN = _pattern("nrc-docket")
+FAA_N_NUMBER_PATTERN = _pattern("faa-n-number")
+FCC_FACILITY_ID_PATTERN = _pattern("fcc-facility-id")
+PCAOB_FIRM_ID_PATTERN = _pattern("pcaob-firm-id")
+OLMS_FILE_NUM_PATTERN = _pattern("olms-file-num")
+FACA_COMMITTEE_ID_PATTERN = _pattern("faca-committee-id")
+NCUA_CHARTER_PATTERN = _pattern("ncua-charter")
+FERC_CID_PATTERN = _pattern("ferc-cid")
+DOL_EBSA_EIN_PN_PATTERN = _pattern("dol-ebsa-ein-pn")
 PUBLISHER_DATE_TEXT_PATTERN = _pattern("publisher-date-text")
 WITNESS_KEY_PATTERN = _pattern("ct-witness-appearance-key")
 STATE_ABBR_PATTERN = _pattern("state-abbr")
@@ -440,6 +496,20 @@ _CD_120_RE = re.compile(CD_120_PATTERN)
 _CENSUS_COG_ID_RE = re.compile(CENSUS_COG_ID_PATTERN)
 _ZCTA5_RE = re.compile(ZCTA5_PATTERN)
 _OCD_DIVISION_ID_RE = re.compile(OCD_DIVISION_ID_PATTERN)
+_CAGE_RE = re.compile(CAGE_PATTERN)
+_DUNS_RE = re.compile(DUNS_PATTERN)
+_FED_RSSD_RE = re.compile(FED_RSSD_PATTERN)
+_PERMID_RE = re.compile(PERMID_PATTERN)
+_QCC_RE = re.compile(QCC_PATTERN)
+_NRC_DOCKET_RE = re.compile(NRC_DOCKET_PATTERN)
+_FAA_N_NUMBER_RE = re.compile(FAA_N_NUMBER_PATTERN)
+_FCC_FACILITY_ID_RE = re.compile(FCC_FACILITY_ID_PATTERN)
+_PCAOB_FIRM_ID_RE = re.compile(PCAOB_FIRM_ID_PATTERN)
+_OLMS_FILE_NUM_RE = re.compile(OLMS_FILE_NUM_PATTERN)
+_FACA_COMMITTEE_ID_RE = re.compile(FACA_COMMITTEE_ID_PATTERN)
+_NCUA_CHARTER_RE = re.compile(NCUA_CHARTER_PATTERN)
+_FERC_CID_RE = re.compile(FERC_CID_PATTERN)
+_DOL_EBSA_EIN_PN_RE = re.compile(DOL_EBSA_EIN_PN_PATTERN)
 
 # Concept URNs, read from the packaged definitions, and external authority links
 WIKIDATA_BIOGUIDE_ID = "https://www.wikidata.org/entity/P1157"
@@ -484,6 +554,20 @@ CONCEPT_FCC_FRN = _concept("fcc-frn")
 CONCEPT_EPA_FRS_ID = _concept("epa-frs-id")
 CONCEPT_EPA_TRI_FACILITY_ID = _concept("epa-tri-facility-id")
 CONCEPT_STATE_CHARTER_ID = _concept("state-charter-id")
+CONCEPT_CAGE = _concept("cage")
+CONCEPT_DUNS = _concept("duns")
+CONCEPT_FED_RSSD = _concept("fed-rssd")
+CONCEPT_PERMID = _concept("permid")
+CONCEPT_QCC = _concept("qcc")
+CONCEPT_NRC_DOCKET = _concept("nrc-docket")
+CONCEPT_FAA_N_NUMBER = _concept("faa-n-number")
+CONCEPT_FCC_FACILITY_ID = _concept("fcc-facility-id")
+CONCEPT_PCAOB_FIRM_ID = _concept("pcaob-firm-id")
+CONCEPT_OLMS_FILE_NUM = _concept("olms-file-num")
+CONCEPT_FACA_COMMITTEE_ID = _concept("faca-committee-id")
+CONCEPT_NCUA_CHARTER = _concept("ncua-charter")
+CONCEPT_FERC_CID = _concept("ferc-cid")
+CONCEPT_DOL_EBSA_EIN_PN = _concept("dol-ebsa-ein-pn")
 CONCEPT_WITNESS_KEY = _concept("ct-witness-appearance-key")
 CONCEPT_STATE_ABBR = _concept("state-abbr")
 CONCEPT_STATE_FIPS = _concept("state-fips")
@@ -3030,6 +3114,386 @@ class StateCharterIdKey:
                 repr((jurisdiction, charter_number)),
             )
         return cls(state_charter_id=f"{jurisdiction}|{charter_number}")
+
+
+
+@dataclass(frozen=True, slots=True)
+class CageKey:
+    """U.S. DLA 5-character CAGE facility/location code (`^[A-HJ-NP-Z0-9]{5}$`, non-merge `multiple` key)."""
+
+    cage: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.cage,
+            pattern=_CAGE_RE,
+            code="KEY-CAGE-FORMAT",
+            label="DLA CAGE code",
+            message="DLA CAGE code must be 5 uppercase ASCII alphanumerics excluding I and O",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.cage
+
+    @classmethod
+    def parse(cls, raw: str) -> CageKey:
+        return cls(cage=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class DunsKey:
+    """Legacy 9-digit zero-padded D&B DUNS number (`^[0-9]{9}$`, non-merge `multiple` key; rejects `000000000`)."""
+
+    duns: str
+
+    def __post_init__(self) -> None:
+        val = _require_strict_pattern(
+            self.duns,
+            pattern=_DUNS_RE,
+            code="KEY-DUNS-FORMAT",
+            label="DUNS number",
+            message="DUNS number must be a 9-digit zero-padded ASCII string",
+        )
+        if val == "000000000":
+            raise KeyErrorDiagnostic(
+                "KEY-DUNS-FORMAT",
+                "DUNS number must not be the all-zero sentinel '000000000'",
+                val,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.duns
+
+    @classmethod
+    def parse(cls, raw: str) -> DunsKey:
+        return cls(duns=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FedRssdKey:
+    """Federal Reserve NIC RSSD numeric institution identifier (`^[1-9][0-9]{0,9}$`, `once_per_entity`)."""
+
+    rssd_id: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.rssd_id,
+            pattern=_FED_RSSD_RE,
+            code="KEY-FED-RSSD-FORMAT",
+            label="Fed RSSD ID",
+            message="Fed RSSD ID must be a positive ASCII integer (1-10 digits, no leading zeros)",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.rssd_id
+
+    @classmethod
+    def parse(cls, raw: str) -> FedRssdKey:
+        return cls(rssd_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class PermIdKey:
+    """LSEG 10-digit Organization PermID (`^[0-9]{10}$`, `once_per_entity`; rejects `0000000000`)."""
+
+    permid: str
+
+    def __post_init__(self) -> None:
+        val = _require_strict_pattern(
+            self.permid,
+            pattern=_PERMID_RE,
+            code="KEY-PERMID-FORMAT",
+            label="LSEG PermID",
+            message="LSEG PermID must be a 10-digit ASCII numeric string",
+        )
+        if val == "0000000000":
+            raise KeyErrorDiagnostic(
+                "KEY-PERMID-FORMAT",
+                "LSEG PermID must not be the all-zero sentinel '0000000000'",
+                val,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.permid
+
+    @classmethod
+    def parse(cls, raw: str) -> PermIdKey:
+        return cls(permid=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class QccKey:
+    """GLEIF-mapped 10-character QCC enterprise code (`^Q[A-Z0-9]{9}$`, non-merge `multiple` key)."""
+
+    qcc: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.qcc,
+            pattern=_QCC_RE,
+            code="KEY-QCC-FORMAT",
+            label="GLEIF QCC code",
+            message="GLEIF QCC code must match ^Q[A-Z0-9]{9}$",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.qcc
+
+    @classmethod
+    def parse(cls, raw: str) -> QccKey:
+        return cls(qcc=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class NrcDocketKey:
+    """NRC 8-digit zero-padded reactor licensing docket (`^05[02]00[0-9]{3}$`, non-merge `multiple` key)."""
+
+    nrc_docket: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.nrc_docket,
+            pattern=_NRC_DOCKET_RE,
+            code="KEY-NRC-DOCKET-FORMAT",
+            label="NRC docket number",
+            message="NRC docket number must match ^05[02]00[0-9]{3}$",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.nrc_docket
+
+    @classmethod
+    def parse(cls, raw: str) -> NrcDocketKey:
+        return cls(nrc_docket=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FaaNNumberKey:
+    """FAA civil aircraft registration N-number (`^N?[1-9][0-9A-HJ-NP-Z]{0,4}$`, non-merge `multiple` key)."""
+
+    n_number: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.n_number,
+            pattern=_FAA_N_NUMBER_RE,
+            code="KEY-FAA-N-NUMBER-FORMAT",
+            label="FAA N-number",
+            message="FAA N-number must match ^N?[1-9][0-9A-HJ-NP-Z]{0,4}$",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.n_number
+
+    @classmethod
+    def parse(cls, raw: str) -> FaaNNumberKey:
+        return cls(n_number=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FccFacilityIdKey:
+    """FCC Media Bureau numeric broadcast station Facility ID (`^[1-9][0-9]{0,8}$`, non-merge `multiple` key)."""
+
+    facility_id: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.facility_id,
+            pattern=_FCC_FACILITY_ID_RE,
+            code="KEY-FCC-FACILITY-ID-FORMAT",
+            label="FCC facility ID",
+            message="FCC facility ID must be a positive ASCII integer (1-9 digits, no leading zeros)",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.facility_id
+
+    @classmethod
+    def parse(cls, raw: str) -> FccFacilityIdKey:
+        return cls(facility_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class PcaobFirmIdKey:
+    """PCAOB registered public accounting firm numeric ID (`^[1-9][0-9]{0,6}$`, `once_per_entity`)."""
+
+    firm_id: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.firm_id,
+            pattern=_PCAOB_FIRM_ID_RE,
+            code="KEY-PCAOB-FIRM-ID-FORMAT",
+            label="PCAOB firm ID",
+            message="PCAOB firm ID must be a positive ASCII integer (1-7 digits, no leading zeros)",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.firm_id
+
+    @classmethod
+    def parse(cls, raw: str) -> PcaobFirmIdKey:
+        return cls(firm_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class OlmsFileNumKey:
+    """DOL OLMS LMRDA file number (`^(?:[CELS]-[0-9]{1,6}|[0-9]{3}-[0-9]{3}|[1-9][0-9]{0,6})$`, non-merge `multiple` key)."""
+
+    file_num: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.file_num,
+            pattern=_OLMS_FILE_NUM_RE,
+            code="KEY-OLMS-FILE-NUM-FORMAT",
+            label="DOL OLMS file number",
+            message="DOL OLMS file number must be a positive integer, NNN-NNN union code, or [CELS]-prefixed code",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.file_num
+
+    @classmethod
+    def parse(cls, raw: str) -> OlmsFileNumKey:
+        return cls(file_num=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FacaCommitteeIdKey:
+    """GSA FACA Database numeric Committee Number (`^[1-9][0-9]{0,7}$`, `once_per_entity`)."""
+
+    committee_id: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.committee_id,
+            pattern=_FACA_COMMITTEE_ID_RE,
+            code="KEY-FACA-COMMITTEE-ID-FORMAT",
+            label="GSA FACA committee ID",
+            message="GSA FACA committee ID must be a positive ASCII integer (1-8 digits, no leading zeros)",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.committee_id
+
+    @classmethod
+    def parse(cls, raw: str) -> FacaCommitteeIdKey:
+        return cls(committee_id=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class NcuaCharterKey:
+    """NCUA numeric credit union charter number (`^[1-9][0-9]{0,6}$`, `once_per_entity`)."""
+
+    charter_number: str
+
+    def __post_init__(self) -> None:
+        _require_strict_pattern(
+            self.charter_number,
+            pattern=_NCUA_CHARTER_RE,
+            code="KEY-NCUA-CHARTER-FORMAT",
+            label="NCUA charter number",
+            message="NCUA charter number must be a positive ASCII integer (1-7 digits, no leading zeros)",
+        )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.charter_number
+
+    @classmethod
+    def parse(cls, raw: str) -> NcuaCharterKey:
+        return cls(charter_number=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class FercCidKey:
+    """FERC Company Identifier (`^C[0-9]{6}$`, `once_per_entity`; rejects `C000000`)."""
+
+    ferc_cid: str
+
+    def __post_init__(self) -> None:
+        val = _require_strict_pattern(
+            self.ferc_cid,
+            pattern=_FERC_CID_RE,
+            code="KEY-FERC-CID-FORMAT",
+            label="FERC CID",
+            message="FERC CID must match ^C[0-9]{6}$",
+        )
+        if val == "C000000":
+            raise KeyErrorDiagnostic(
+                "KEY-FERC-CID-FORMAT",
+                "FERC CID must not be the all-zero sentinel 'C000000'",
+                val,
+            )
+
+    @property
+    def canonical_id(self) -> str:
+        return self.ferc_cid
+
+    @classmethod
+    def parse(cls, raw: str) -> FercCidKey:
+        return cls(ferc_cid=raw)
+
+
+@dataclass(frozen=True, slots=True)
+class DolEbsaEinPnKey:
+    """Composite DOL EBSA Form 5500 plan key (`^[0-9]{9}-[0-9]{3}$`, non-merge `multiple` key)."""
+
+    ein_pn: str
+
+    def __post_init__(self) -> None:
+        val = _require_strict_pattern(
+            self.ein_pn,
+            pattern=_DOL_EBSA_EIN_PN_RE,
+            code="KEY-DOL-EBSA-EIN-PN-FORMAT",
+            label="DOL EBSA EIN-PN",
+            message="DOL EBSA EIN-PN must match ^[0-9]{9}-[0-9]{3}$",
+        )
+        ein, pn = val.split("-", 1)
+        if ein == "000000000" or pn == "000":
+            raise KeyErrorDiagnostic(
+                "KEY-DOL-EBSA-EIN-PN-FORMAT",
+                "DOL EBSA EIN-PN refuses all-zero sponsor EIN ('000000000') or plan number ('000')",
+                val,
+            )
+
+    @property
+    def sponsor_ein(self) -> str:
+        return self.ein_pn[:9]
+
+    @property
+    def plan_number(self) -> str:
+        return self.ein_pn[10:]
+
+    @property
+    def canonical_id(self) -> str:
+        return self.ein_pn
+
+    @classmethod
+    def parse(cls, raw: str) -> DolEbsaEinPnKey:
+        return cls(ein_pn=raw)
+
+    @classmethod
+    def from_parts(cls, sponsor_ein: str, plan_number: str) -> DolEbsaEinPnKey:
+        if not (isinstance(sponsor_ein, str) and isinstance(plan_number, str)):
+            raise KeyErrorDiagnostic(
+                "KEY-DOL-EBSA-EIN-PN-FORMAT",
+                "DOL EBSA EIN-PN parts must both be str values",
+                repr((sponsor_ein, plan_number)),
+            )
+        return cls(ein_pn=f"{sponsor_ein}-{plan_number}")
 
 
 @dataclass(frozen=True, slots=True)

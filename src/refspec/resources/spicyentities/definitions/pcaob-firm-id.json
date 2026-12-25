@@ -1,0 +1,47 @@
+{
+  "description": "Public Company Accounting Oversight Board (PCAOB) registered public accounting firm numeric identifier from Form AP (AuditorSearch) and RASR.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[1-9][0-9]{0,6}$"
+  },
+  "examples": [
+    "34",
+    "42",
+    "185",
+    "238",
+    "7429"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:pcaob-firm-id"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "PCAOB registered public accounting firm positive integer without leading zeros (e.g. 34 Deloitte, 42 Ernst & Young, 185 KPMG, 238 PwC). Merge-safe once_per_entity anchor linking PCAOB Form AP audit engagements and inspection reports to audit firms."
+    },
+    {
+      "vendor": "refspec",
+      "property": "resolver",
+      "value": "https://rasr.pcaobus.org/Firms/FirmSummaryPublic.aspx?FirmID=$1"
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://pcaobus.org/resources/auditorsearch"
+    }
+  ]
+}

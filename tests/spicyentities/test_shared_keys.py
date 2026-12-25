@@ -11,11 +11,13 @@ import pytest
 
 from refspec.registry.govinfo_shapes import collection_of, known_collections
 from refspec.spicyentities import (
+    CAGE_PATTERN,
     CD_118_PATTERN,
     CD_119_PATTERN,
     CD_120_PATTERN,
     CMS_CCN_PATTERN,
     CMS_PAC_ID_PATTERN,
+    CONCEPT_CAGE,
     CONCEPT_CD_118,
     CONCEPT_CD_119,
     CONCEPT_CD_120,
@@ -27,19 +29,32 @@ from refspec.spicyentities import (
     CONCEPT_COURTLISTENER_DOCKET_ID,
     CONCEPT_COURTLISTENER_PERSON_ID,
     CONCEPT_CT_TOWN_FIPS,
+    CONCEPT_DOL_EBSA_EIN_PN,
     CONCEPT_DOTGOV_DOMAIN,
+    CONCEPT_DUNS,
     CONCEPT_EPA_FRS_ID,
     CONCEPT_EPA_TRI_FACILITY_ID,
+    CONCEPT_FAA_N_NUMBER,
+    CONCEPT_FACA_COMMITTEE_ID,
     CONCEPT_FARA_REG_ID,
+    CONCEPT_FCC_FACILITY_ID,
     CONCEPT_FCC_FRN,
+    CONCEPT_FED_RSSD,
+    CONCEPT_FERC_CID,
     CONCEPT_GLEIF_RA_ENTITY_ID,
     CONCEPT_ISO_BIC,
     CONCEPT_ISO_MIC,
     CONCEPT_LDA_LOBBYIST_ID,
+    CONCEPT_NCUA_CHARTER,
+    CONCEPT_NRC_DOCKET,
     CONCEPT_OCD_DIVISION_ID,
     CONCEPT_OCD_ORGANIZATION_ID,
     CONCEPT_OCD_PERSON_ID,
     CONCEPT_OFAC_UID,
+    CONCEPT_OLMS_FILE_NUM,
+    CONCEPT_PCAOB_FIRM_ID,
+    CONCEPT_PERMID,
+    CONCEPT_QCC,
     CONCEPT_REGULATORY_LEGISLATIVE_BRIDGE,
     CONCEPT_SAM_EXCLUSION_ID,
     CONCEPT_SCDB_JUSTICE_ID,
@@ -58,23 +73,36 @@ from refspec.spicyentities import (
     CT_LEGACY_COUNTY_FIPS,
     CT_PLANNING_REGION_FIPS,
     CT_TOWN_FIPS_PATTERN,
+    DOL_EBSA_EIN_PN_PATTERN,
     DOTGOV_DOMAIN_PATTERN,
+    DUNS_PATTERN,
     EAVS_STATE_ABBRS,
     EPA_FRS_ID_PATTERN,
     EPA_TRI_FACILITY_ID_PATTERN,
+    FAA_N_NUMBER_PATTERN,
+    FACA_COMMITTEE_ID_PATTERN,
     FARA_REG_ID_PATTERN,
+    FCC_FACILITY_ID_PATTERN,
     FCC_FRN_PATTERN,
+    FED_RSSD_PATTERN,
+    FERC_CID_PATTERN,
     GLEIF_RA_ENTITY_ID_PATTERN,
     INVERTED_BILL_DEFINITION,
     ISO_BIC_PATTERN,
     ISO_MIC_PATTERN,
     LDA_LOBBYIST_ID_PATTERN,
+    NCUA_CHARTER_PATTERN,
+    NRC_DOCKET_PATTERN,
     OCD_DIVISION_ID_PATTERN,
     OCD_ORGANIZATION_ID_PATTERN,
     OCD_PERSON_ID_PATTERN,
     OFAC_UID_PATTERN,
+    OLMS_FILE_NUM_PATTERN,
     ORG_ID_DEFINITION,
+    PCAOB_FIRM_ID_PATTERN,
+    PERMID_PATTERN,
     PERSON_ID_DEFINITION,
+    QCC_PATTERN,
     REGULATORY_LEGISLATIVE_BRIDGE_DEFINITION,
     SAM_EXCLUSION_ID_PATTERN,
     SCDB_JUSTICE_ID_PATTERN,
@@ -95,6 +123,7 @@ from refspec.spicyentities import (
     ZCTA5_PATTERN,
     BillKey,
     BioguideKey,
+    CageKey,
     Cd118Key,
     Cd119Key,
     Cd120Key,
@@ -107,14 +136,21 @@ from refspec.spicyentities import (
     CourtListenerDocketIdKey,
     CourtListenerPersonIdKey,
     CtTownFipsKey,
+    DolEbsaEinPnKey,
     DotgovDomainKey,
+    DunsKey,
     EinKey,
     EpaFrsIdKey,
     EpaTriFacilityIdKey,
+    FaaNNumberKey,
+    FacaCommitteeIdKey,
     FaraRegIdKey,
+    FccFacilityIdKey,
     FccFrnKey,
     FecCandidateKey,
     FecCommitteeKey,
+    FedRssdKey,
+    FercCidKey,
     FjcJudgeKey,
     GleifRaEntityKey,
     GovInfoPackageKey,
@@ -122,13 +158,19 @@ from refspec.spicyentities import (
     IsoMicKey,
     KeyErrorDiagnostic,
     LdaLobbyistIdKey,
+    NcuaCharterKey,
     NpiKey,
+    NrcDocketKey,
     OcdDivisionIdKey,
     OcdOrganizationIdKey,
     OcdPersonIdKey,
     OfacUidKey,
+    OlmsFileNumKey,
     OrganizationKey,
+    PcaobFirmIdKey,
+    PermIdKey,
     PersonKey,
+    QccKey,
     RegulatoryCommentKey,
     RegulatoryDocumentKey,
     RegulatoryLegislativeBridgeKey,
@@ -1613,3 +1655,84 @@ def test_wave4_state_charter_id_key_from_samples_and_validation() -> None:
     assert STATE_CHARTER_ID_PATTERN == load_definition("state-charter-id")["logicalTypeOptions"]["pattern"]
     assert _multiplicity("state-charter-id") == "once_per_entity"
     assert not hasattr(StateCharterIdKey, "uri")
+
+
+# ---------------------------------------------------------------------------
+# Seed-v73 schemes (14 new identifier definitions + typed keys)
+# ---------------------------------------------------------------------------
+
+
+def test_v73_scheme_keys_from_samples_and_validation() -> None:
+    from refspec.registry.uei_cage_identifiers import _CAGE_PATTERN
+
+    fx = json.loads((Path(__file__).with_name("fixtures") / "v73-schemes-sample.json").read_bytes())
+    specs = (
+        ("cage", CageKey, "KEY-CAGE-FORMAT", CAGE_PATTERN, CONCEPT_CAGE, "multiple"),
+        ("duns", DunsKey, "KEY-DUNS-FORMAT", DUNS_PATTERN, CONCEPT_DUNS, "multiple"),
+        ("fed-rssd", FedRssdKey, "KEY-FED-RSSD-FORMAT", FED_RSSD_PATTERN, CONCEPT_FED_RSSD, "once_per_entity"),
+        ("permid", PermIdKey, "KEY-PERMID-FORMAT", PERMID_PATTERN, CONCEPT_PERMID, "once_per_entity"),
+        ("qcc", QccKey, "KEY-QCC-FORMAT", QCC_PATTERN, CONCEPT_QCC, "multiple"),
+        ("nrc-docket", NrcDocketKey, "KEY-NRC-DOCKET-FORMAT", NRC_DOCKET_PATTERN, CONCEPT_NRC_DOCKET, "multiple"),
+        ("faa-n-number", FaaNNumberKey, "KEY-FAA-N-NUMBER-FORMAT", FAA_N_NUMBER_PATTERN, CONCEPT_FAA_N_NUMBER, "multiple"),
+        ("fcc-facility-id", FccFacilityIdKey, "KEY-FCC-FACILITY-ID-FORMAT", FCC_FACILITY_ID_PATTERN, CONCEPT_FCC_FACILITY_ID, "multiple"),
+        ("pcaob-firm-id", PcaobFirmIdKey, "KEY-PCAOB-FIRM-ID-FORMAT", PCAOB_FIRM_ID_PATTERN, CONCEPT_PCAOB_FIRM_ID, "once_per_entity"),
+        ("olms-file-num", OlmsFileNumKey, "KEY-OLMS-FILE-NUM-FORMAT", OLMS_FILE_NUM_PATTERN, CONCEPT_OLMS_FILE_NUM, "multiple"),
+        ("faca-committee-id", FacaCommitteeIdKey, "KEY-FACA-COMMITTEE-ID-FORMAT", FACA_COMMITTEE_ID_PATTERN, CONCEPT_FACA_COMMITTEE_ID, "once_per_entity"),
+        ("ncua-charter", NcuaCharterKey, "KEY-NCUA-CHARTER-FORMAT", NCUA_CHARTER_PATTERN, CONCEPT_NCUA_CHARTER, "once_per_entity"),
+        ("ferc-cid", FercCidKey, "KEY-FERC-CID-FORMAT", FERC_CID_PATTERN, CONCEPT_FERC_CID, "once_per_entity"),
+        ("dol-ebsa-ein-pn", DolEbsaEinPnKey, "KEY-DOL-EBSA-EIN-PN-FORMAT", DOL_EBSA_EIN_PN_PATTERN, CONCEPT_DOL_EBSA_EIN_PN, "multiple"),
+    )
+    assert len(specs) == 14
+    assert CAGE_PATTERN == _CAGE_PATTERN.pattern
+
+    for stem, key_cls, code, pattern, concept, multiplicity in specs:
+        defn = load_definition(stem)
+        assert pattern == defn["logicalTypeOptions"]["pattern"], stem
+        assert concept == definition_concept_urn(defn), stem
+        assert _multiplicity(stem) == multiplicity, stem
+        assert not hasattr(key_cls, "uri"), stem
+        scheme_fx = fx["schemes"][stem]
+        for valid in scheme_fx["valid"]:
+            key = key_cls.parse(valid)
+            assert key.canonical_id == valid, (stem, valid)
+        for bad in (*scheme_fx["invalid"], *scheme_fx.get("rejected_semantic", ())):
+            with pytest.raises(KeyErrorDiagnostic) as exc:
+                key_cls.parse(bad)
+            assert (exc.value.code, exc.value.key_value) == (code, bad), (stem, bad)
+
+    # Composite helpers on DolEbsaEinPnKey
+    plan = DolEbsaEinPnKey.parse("261640968-001")
+    assert (plan.sponsor_ein, plan.plan_number) == ("261640968", "001")
+    assert DolEbsaEinPnKey.from_parts("261640968", "001") == plan
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        DolEbsaEinPnKey.from_parts(261640968, "001")  # type: ignore[arg-type]
+    assert exc.value.code == "KEY-DOL-EBSA-EIN-PN-FORMAT"
+
+
+@pytest.mark.parametrize(
+    ("key_cls", "code"),
+    [
+        (CageKey, "KEY-CAGE-FORMAT"),
+        (DunsKey, "KEY-DUNS-FORMAT"),
+        (FedRssdKey, "KEY-FED-RSSD-FORMAT"),
+        (PermIdKey, "KEY-PERMID-FORMAT"),
+        (QccKey, "KEY-QCC-FORMAT"),
+        (NrcDocketKey, "KEY-NRC-DOCKET-FORMAT"),
+        (FaaNNumberKey, "KEY-FAA-N-NUMBER-FORMAT"),
+        (FccFacilityIdKey, "KEY-FCC-FACILITY-ID-FORMAT"),
+        (PcaobFirmIdKey, "KEY-PCAOB-FIRM-ID-FORMAT"),
+        (OlmsFileNumKey, "KEY-OLMS-FILE-NUM-FORMAT"),
+        (FacaCommitteeIdKey, "KEY-FACA-COMMITTEE-ID-FORMAT"),
+        (NcuaCharterKey, "KEY-NCUA-CHARTER-FORMAT"),
+        (FercCidKey, "KEY-FERC-CID-FORMAT"),
+        (DolEbsaEinPnKey, "KEY-DOL-EBSA-EIN-PN-FORMAT"),
+    ],
+)
+@pytest.mark.parametrize(("bad_value", "expected_type"), [(123, "int"), (True, "bool"), (None, "NoneType")])
+def test_v73_keys_refuse_non_string_values(
+    key_cls: type, code: str, bad_value: object, expected_type: str
+) -> None:
+    with pytest.raises(KeyErrorDiagnostic) as exc:
+        key_cls.parse(bad_value)  # type: ignore[arg-type]
+    assert exc.value.code == code
+    assert f"must be a str, got {expected_type}" in str(exc.value)

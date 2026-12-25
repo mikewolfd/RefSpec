@@ -1,0 +1,40 @@
+{
+  "description": "Composite DOL EBSA Form 5500 employee benefit plan identifier: 9-digit zero-padded sponsor EIN, hyphen, and 3-digit zero-padded plan number (<SPONS_DFE_EIN>-<SPONS_DFE_PN>).",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[0-9]{9}-[0-9]{3}$"
+  },
+  "examples": [
+    "261640968-001",
+    "880386170-002",
+    "131921165-501"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:labor:concept:dol-ebsa-ein-pn"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Composite DOL EBSA Form 5500 ERISA plan key ('<9-digit SPONS_DFE_EIN>-<3-digit SPONS_DFE_PN>', preserving leading zeros on both parts and rejecting all-zero EIN 000000000 or plan number 000 in parser validation). Identifies a benefit plan rather than a legal employer: one employer commonly sponsors multiple plans (-001, -002, -501) and multi-employer plans span multiple employers. Never merge organizations on dol_ebsa_ein_pn."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets"
+    }
+  ]
+}

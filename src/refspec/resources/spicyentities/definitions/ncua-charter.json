@@ -1,0 +1,41 @@
+{
+  "description": "National Credit Union Administration (NCUA) numeric credit union charter number (CU_NUMBER).",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[1-9][0-9]{0,6}$"
+  },
+  "examples": [
+    "1",
+    "16",
+    "68590",
+    "97113"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:ncua-charter"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "NCUA federally insured credit union charter number (CU_NUMBER in NCUA 5300 Call Report FOICU releases and ID_NCUA in FFIEC NIC). Positive ASCII integer without leading zeros; merge-safe once_per_entity identifier for credit unions."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data/quarterly-data"
+    }
+  ]
+}

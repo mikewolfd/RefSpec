@@ -1,0 +1,40 @@
+{
+  "description": "Legacy 9-digit zero-padded Dun & Bradstreet Data Universal Numbering System (DUNS) site/branch number replaced by SAM.gov UEI in April 2022.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[0-9]{9}$"
+  },
+  "examples": [
+    "001004258",
+    "001006683",
+    "804735132"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:corporate:concept:duns"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Legacy 9-digit D&B site/branch identifier replaced by SAM.gov UEI for federal awards in April 2022. Preserve leading zeros as text and reject all-zero sentinel 000000000 in parser validation; separate establishments and divisions of one legal entity hold distinct DUNS numbers, so use strictly as a historical crosswalk bridge (e.g. SBIR/STTR and legacy FPDS/USAspending) and never as a standalone merge key."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.gsa.gov/about-us/organization/federal-acquisition-service/technology-transformation-services/integrated-award-environment-iae/iae-systems-information-kit/unique-entity-identifier-update"
+    }
+  ]
+}

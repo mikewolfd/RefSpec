@@ -1,0 +1,41 @@
+{
+  "description": "Federal Energy Regulatory Commission (FERC) Company Identifier (CID): uppercase 'C' followed by 6 zero-padded digits.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^C[0-9]{6}$"
+  },
+  "examples": [
+    "C000020",
+    "C000191",
+    "C001194",
+    "C012931"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:energy:concept:ferc-cid"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "once_per_entity"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "FERC Company Identifier (CID) assigned via FERC Company Registration and published as entity_id in FERC Form 1, Form 2, and Form 6 XBRL filings (and Catalyst PUDL). Distinct from legacy numeric DBF respondent_id integers; merge-safe once_per_entity identifier for FERC-regulated utilities and interstate pipelines."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.ferc.gov/company-registration"
+    }
+  ]
+}

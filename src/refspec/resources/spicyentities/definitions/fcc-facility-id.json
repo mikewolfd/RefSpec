@@ -1,0 +1,41 @@
+{
+  "description": "FCC Media Bureau numeric broadcast station Facility ID from Form 323/323-E ownership filings and LMS/CDBS.",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^[1-9][0-9]{0,8}$"
+  },
+  "examples": [
+    "125",
+    "282",
+    "706",
+    "776947"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:telecom:concept:fcc-facility-id"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies an FCC-licensed AM/FM/Class A/LP/TV broadcast station facility slot, not a corporate licensee: stations transfer across corporate licensees while retaining the same Facility ID, and major broadcast groups hold hundreds of Facility IDs. Anchor corporate merges on fcc-frn or LEI, never on fcc-facility-id."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.fcc.gov/media/ownership-report-commercial-broadcast-station-form-323"
+    }
+  ]
+}

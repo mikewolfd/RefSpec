@@ -1,0 +1,41 @@
+{
+  "description": "U.S. Nuclear Regulatory Commission (NRC) 8-digit zero-padded nuclear power reactor licensing docket number (05000xxx under 10 CFR Part 50; 05200xxx under 10 CFR Part 52).",
+  "logicalType": "string",
+  "logicalTypeOptions": {
+    "pattern": "^05[02]00[0-9]{3}$"
+  },
+  "examples": [
+    "05000313",
+    "05000368",
+    "05000456",
+    "05200025"
+  ],
+  "customProperties": [
+    {
+      "vendor": "ddk",
+      "property": "concept",
+      "value": "urn:ddk:energy:concept:nrc-docket"
+    },
+    {
+      "vendor": "ddk",
+      "property": "conceptKind",
+      "value": "identifier"
+    },
+    {
+      "vendor": "refspec",
+      "property": "multiplicity",
+      "value": "multiple"
+    },
+    {
+      "vendor": "refspec",
+      "property": "usageNote",
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a commercial nuclear power reactor unit licensing docket (10 CFR Part 50 '05000xxx' or Part 52 '05200xxx'), not a corporate licensee: reactor units transfer across utilities and holding companies while retaining the same docket. Preserve the leading zero as text; ingest parsers must clean upstream Excel leading-zero escape typos such as \"0'5000529\" observed in reactors-operating.xlsx."
+    }
+  ],
+  "authoritativeDefinitions": [
+    {
+      "type": "canonicalUrl",
+      "url": "https://www.nrc.gov/reactors/operating/list-power-reactor-units.html"
+    }
+  ]
+}
