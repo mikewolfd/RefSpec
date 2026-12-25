@@ -29,7 +29,7 @@
     {
       "vendor": "refspec",
       "property": "usageNote",
-      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a commercial nuclear power reactor unit licensing docket (10 CFR Part 50 '05000xxx' or Part 52 '05200xxx'), not a corporate licensee: reactor units transfer across utilities and holding companies while retaining the same docket. Preserve the leading zero as text; ingest parsers must clean upstream Excel leading-zero escape typos such as \"0'5000529\" observed in reactors-operating.xlsx."
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a commercial nuclear power reactor unit licensing docket (10 CFR Part 50 '05000xxx' or Part 52 '05200xxx'), not a corporate licensee: reactor units transfer across utilities and holding companies while retaining the same docket. Preserve the leading zero as text and reject all-zero reactor sequence sentinels ('05000000', '05200000') in parser validation; ingest parsers must clean upstream Excel leading-zero escape typos such as \"0'5000529\" observed in reactors-operating.xlsx."
     }
   ],
   "authoritativeDefinitions": [

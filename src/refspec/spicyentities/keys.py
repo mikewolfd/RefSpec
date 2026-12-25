@@ -3251,18 +3251,24 @@ class QccKey:
 
 @dataclass(frozen=True, slots=True)
 class NrcDocketKey:
-    """NRC 8-digit zero-padded reactor licensing docket (`^05[02]00[0-9]{3}$`, non-merge `multiple` key)."""
+    """NRC 8-digit zero-padded reactor licensing docket (`^05[02]00[0-9]{3}$`, non-merge `multiple` key; rejects `05000000`/`05200000`)."""
 
     nrc_docket: str
 
     def __post_init__(self) -> None:
-        _require_strict_pattern(
+        val = _require_strict_pattern(
             self.nrc_docket,
             pattern=_NRC_DOCKET_RE,
             code="KEY-NRC-DOCKET-FORMAT",
             label="NRC docket number",
             message="NRC docket number must match ^05[02]00[0-9]{3}$",
         )
+        if val[5:] == "000":
+            raise KeyErrorDiagnostic(
+                "KEY-NRC-DOCKET-FORMAT",
+                "NRC docket number must not use the all-zero reactor sequence ('05000000' or '05200000')",
+                val,
+            )
 
     @property
     def canonical_id(self) -> str:
@@ -3275,7 +3281,7 @@ class NrcDocketKey:
 
 @dataclass(frozen=True, slots=True)
 class FaaNNumberKey:
-    """FAA civil aircraft registration N-number (`^N?[1-9][0-9A-HJ-NP-Z]{0,4}$`, non-merge `multiple` key)."""
+    """FAA civil aircraft registration N-number per 14 CFR § 47.15 (non-merge `multiple` key)."""
 
     n_number: str
 
@@ -3285,7 +3291,7 @@ class FaaNNumberKey:
             pattern=_FAA_N_NUMBER_RE,
             code="KEY-FAA-N-NUMBER-FORMAT",
             label="FAA N-number",
-            message="FAA N-number must match ^N?[1-9][0-9A-HJ-NP-Z]{0,4}$",
+            message="FAA N-number must match ^N?[1-9](?:[0-9]{0,4}|[0-9]{0,3}[A-HJ-NP-Z]|[0-9]{0,2}[A-HJ-NP-Z]{2})$",
         )
 
     @property
@@ -3352,13 +3358,20 @@ class OlmsFileNumKey:
     file_num: str
 
     def __post_init__(self) -> None:
-        _require_strict_pattern(
+        val = _require_strict_pattern(
             self.file_num,
             pattern=_OLMS_FILE_NUM_RE,
             code="KEY-OLMS-FILE-NUM-FORMAT",
             label="DOL OLMS file number",
             message="DOL OLMS file number must be a positive integer, NNN-NNN union code, or [CELS]-prefixed code",
         )
+        digits = "".join(ch for ch in val if ch.isdigit())
+        if all(ch == "0" for ch in digits):
+            raise KeyErrorDiagnostic(
+                "KEY-OLMS-FILE-NUM-FORMAT",
+                "DOL OLMS file number must not have an all-zero numeric body",
+                val,
+            )
 
     @property
     def canonical_id(self) -> str:

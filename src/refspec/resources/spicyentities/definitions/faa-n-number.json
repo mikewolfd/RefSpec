@@ -1,15 +1,15 @@
 {
-  "description": "FAA U.S. civil aircraft registration N-number (optional leading 'N' followed by 1 to 5 characters starting with digits 1-9 and excluding letters I and O).",
+  "description": "FAA U.S. civil aircraft registration N-number per 14 CFR § 47.15 (optional leading 'N', digit 1-9, followed by up to 4 digits or digits plus at most 2 trailing uppercase letters excluding I and O, total 1-5 suffix characters).",
   "logicalType": "string",
   "logicalTypeOptions": {
-    "pattern": "^N?[1-9][0-9A-HJ-NP-Z]{0,4}$"
+    "pattern": "^N?[1-9](?:[0-9]{0,4}|[0-9]{0,3}[A-HJ-NP-Z]|[0-9]{0,2}[A-HJ-NP-Z]{2})$"
   },
   "examples": [
     "100",
     "1000A",
     "N1000A",
     "N12345",
-    "9999Z"
+    "999AB"
   ],
   "customProperties": [
     {
@@ -30,7 +30,7 @@
     {
       "vendor": "refspec",
       "property": "usageNote",
-      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a U.S. civil aircraft asset rather than a legal owner: FAA ReleasableAircraft MASTER.txt stores values without the leading 'N' (e.g. '1000A'), whereas public citations prepend 'N' ('N1000A'). Aircraft routinely change corporate owners, lessees, and owner trusts; never merge organizations on faa_n_number, and strip TYPE REGISTRANT='1' individual rows before public release."
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). Identifies a U.S. civil aircraft asset rather than a legal owner: FAA ReleasableAircraft MASTER.txt stores values without the leading 'N' (e.g. '1000A'), whereas public citations prepend 'N' ('N1000A'); letters appear only at the end (1-2 suffix letters excluding I and O per 14 CFR § 47.15). Aircraft routinely change corporate owners, lessees, and owner trusts; never merge organizations on faa_n_number, retain ONLY MASTER.txt rows with TYPE REGISTRANT IN ('3','5','7','8') (excluding '1', '2', '4', '9', and blank '') before public release, exclude DEREG.txt/RESERVED.txt/DEALER.txt, and drop STREET, STREET2, and OTHER NAMES(1..5)."
     }
   ],
   "authoritativeDefinitions": [

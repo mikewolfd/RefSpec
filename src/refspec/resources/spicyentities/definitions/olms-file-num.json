@@ -31,7 +31,7 @@
     {
       "vendor": "refspec",
       "property": "usageNote",
-      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). DOL OLMS LMRDA file number across labor unions (olms_yearly F_NUM 1..547485 or hyphenated 000-001), LM-10 employers (srNum / E-prefix), LM-20/21 labor-relations consultants (srNum / C-prefix), LM-30 officers (L-prefix), and S-1 sureties (S-prefix). Bare integers collide across filing series (e.g. 42 is both a labor union F_NUM in olms_yearly_2025 and LM-10 employer srNum for Commonwealth Edison Company); never merge entities across OLMS filing series on bare numeric values."
+      "value": "HARD NON-MERGE KEY (NON_MERGE_KEY_SYSTEMS). DOL OLMS LMRDA file number across labor unions (olms_yearly F_NUM 1..547485 or hyphenated 000-001), LM-10 employers (srNum / E-prefix), LM-20/21 labor-relations consultants (srNum / C-prefix), LM-30 officers (L-prefix), and S-1 sureties (S-prefix). Reject all-zero numeric bodies (e.g. 000-000, E-0, E-00000, C-000000, L-000, S-0) in parser validation. Bare integers collide across filing series (e.g. 42 is both a labor union F_NUM in olms_yearly_2025 and LM-10 employer srNum for Commonwealth Edison Company); never merge entities across OLMS filing series on bare numeric values."
     }
   ],
   "authoritativeDefinitions": [
